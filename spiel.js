@@ -305,7 +305,7 @@ function autoRahmen(d){const A=AUTO;A.zeit+=d;let L='';
  const I=$('autoI');if(I)I.textContent=L+'  '+A.fmt(A.zeit);
  if(!$('end').classList.contains('hide')){A.karte+=d;if(A.karte>3.2){A.karte=-1e9;const w=$('weiter'),h=$('endH').textContent;
    if(!w.classList.contains('hide')){A.notiz(h+', weiter geht es');w.click()}
-   else if(h=='Ende'){A.ende=1;A.notiz(`Durchgespielt in ${A.fmt(A.zeit)}: ${A.fehler} Fehler, ${A.haenger} Hänger.`,A.fehler||A.haenger?'h':'i');A.aus()}
+   else if(h=='Ende'||h.startsWith('Danke')){A.ende=1;A.notiz(`Durchgespielt in ${A.fmt(A.zeit)}: ${A.fehler} Fehler, ${A.haenger} Hänger.`,A.fehler||A.haenger?'h':'i');A.aus()}
    else{A.notiz(`Karte „${h}“, es geht vom letzten Punkt weiter`,'h');$('again').click()}}}else A.karte=0}
 // Level 2 von der Seite: Löcher und Hindernisse überspringen, Zombies abschießen
 const A2={stuck:0,lx:0,n:0,sx:0,st:0};
@@ -321,5 +321,6 @@ function auto2D(dt){A2.n++;const x=p.x/U;let j=0,go=1,f=0,back=0;
  AUTO.tasten(keys)}
 $('autoB').addEventListener('click',()=>{Ton.init();vollbild();AUTO.starten();setTimeout(()=>melo(los),120)});
 for(const b of document.querySelectorAll('#auto button[data-t]'))b.addEventListener('click',()=>AUTO.tempoSetzen(+b.dataset.t));
+$('menuB').addEventListener('click',()=>{try{location.reload()}catch(e){}});
 $('autoAus').addEventListener('click',()=>{AUTO.notiz('Du spielst jetzt selbst weiter.');AUTO.aus()});
 }
