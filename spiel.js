@@ -30,7 +30,7 @@ function wurf(x,y,w,h,vx,vy,art,life=5){if(!eng)return;if(bod.length>70){M.Compo
 
 // ---------- Start ----------
 function neu(){
- p={x:2.5*U,y:GY,vx:0,vy:0,d:1,on:true,ph:0,fire:9,cool:0,mag:6,rel:0,hp:100,inv:0,land:0,power:0,dead:0,coy:0,buf:0,hurt:0,hocke:0,flug:9,hart:0,kick:0,dreh:0,neig:0};
+ p={x:2.5*U,y:GY,vx:0,vy:0,d:1,on:true,ph:0,fire:9,cool:0,mag:6,rel:0,hp:100,inv:0,land:0,power:0,dead:0,coy:0,buf:0,ziel:0,hurt:0,hocke:0,flug:9,hart:0,kick:0,dreh:0,neig:0};
  Z=[];P=[];dec=[];wave=0;cam=0;boss=null;arena=0;combo=0;comboT=0;bod=[];phys();
  D=LEVEL.dinge.map(([k,x,lv])=>({k,x:x*U,y:GY-(lv||0)*.96*U,hp:DING[k].hp||0,s:Math.random()}));LEVEL.feuer.forEach(x=>D.push({k:'feuer',x:x*U,y:GY,an:0,s:Math.random()}));
  items=LEVEL.beute.map(([k,x,z])=>({k,x:x*U,y:GY-z*U,t:Math.random()*6}));
@@ -63,7 +63,7 @@ function schuss(){
  P.push({k:'m',x:mx,y:my,d:p.d,t:.075,r:pw?1.45:1,a:rnd(-.2,.2)});rauch(mx+p.d*20,my,5,'#cbb9a2',p.d*190,.9);funken(mx,my,pw?22:13,p.d);
  for(let i=0;i<9;i++)P.push({k:'t',x:mx,y:my,vx:p.d*2900,vy:rnd(-190,190),t:rnd(.10,.18)});
  setTimeout(()=>{if(state=='play'){wurf(p.x+p.d*14,p.y-190,13,7,-p.d*rnd(2,4),-rnd(6,9),'huelse');setTimeout(()=>Ton.play('huelse'),420)}},230);
- p.vx-=p.d*(p.on?(Math.abs(p.vx)>150?150:260):190)*(pw?1.3:1);p.kick=pw?1.35:1;if(!p.on)p.vy-=70;camKick=-p.d*(pw?15:10);
+ p.vx-=p.d*(p.on?(Math.abs(p.vx)>150?150:260):p.ziel?0:120)*(pw?1.3:1);p.kick=pw?1.35:1;if(!p.on&&!p.ziel)p.vy-=70;camKick=-p.d*(pw?15:10);
  const reach=pw?900:680,ziel=[];
  for(const z of Z)if(!z.tot&&z.rise<=0){const dx=(z.x-p.x)*p.d;if(dx>-10&&dx<reach&&z.y-hoch(z)<my+14&&z.y>my-26)ziel.push({e:z,dx})}
  for(const d of D)if(d.hp>0){const dx=(d.x-p.x)*p.d,h=DING[d.k].b[0][2]*U;if(dx>0&&dx<reach&&d.y-h<my+62&&d.y>my)ziel.push({e:d,dx,o:1})}
@@ -84,7 +84,7 @@ function treffer(z,n,d,nah){if(z!=boss&&n<90){z.tr_=(z.tr_||0)+1;n=(z.k=='c'&&z.
   if(z==boss)sieg();else if(Math.random()<.09)items.push({k:Math.random()<.45?'med':'ammo',x:z.x+d*50,y:GY,t:0})}}
 // Zombie platzt: roter Schwall, Brocken und Knochen fliegen, bei Nahschüssen bleibt nur der Rest liegen
 function platzen(z,y,d,nah){if(z.m=='sumpf'){rauch(z.x,y,22,'#2c3d42',0,1.7);z.matsch=1;return}const k=z.k=='c'?1.5:1,n=nah?62:30;blut(z.x,y,d,n*k,nah?1.7:1.2);blut(z.x,y,-d,n*.35,.8);for(let i=0;i<(nah?15:7)*k;i++)wurf(z.x+rnd(-14,14),y+rnd(-50,40),rnd(8,28),rnd(7,19),d*rnd(-1,11)+rnd(-5,5),rnd(-15,-3),i%4?'fleisch':'knochen',5);for(let i=0;i<9;i++)P.push({k:'n',x:z.x+rnd(-26,26),y:y+rnd(-50,40),vx:d*rnd(0,190)+rnd(-60,60),vy:rnd(-150,30),r:rnd(26,58),t:.5,l:.5});for(let i=0;i<3;i++)fleck(z.x+d*rnd(-20,150),rnd(34,96));shake=Math.max(shake,nah?15:9);if(nah&&z!=boss&&Math.abs(z.x-p.x)<140)z.matsch=1}
-function aua(n,d){if(p.inv>0||p.dead||state!='play')return;if(AUTO.an)n=Math.min(n,Math.max(0,p.hp-22));p.hp-=n;p.inv=.95;p.hurt=.25;p.vx=d*300;if(p.on)p.vy=-230,p.on=false;shake=Math.max(shake,12);Ton.play('aua');blut(p.x,p.y-190,d,8,.6);combo=0;if(p.hp<=0)stirb()}
+function aua(n,d){if(p.inv>0||p.dead||state!='play')return;if(AUTO.an)n=Math.min(n,Math.max(0,p.hp-22));p.hp-=n;p.inv=.95;p.hurt=.25;p.ziel=0;p.vx=d*300;if(p.on)p.vy=-230,p.on=false;shake=Math.max(shake,12);Ton.play('aua');blut(p.x,p.y-190,d,8,.6);combo=0;if(p.hp<=0)stirb()}
 function stirb(loch){if(p.dead)return;p.dead=.001;p.loch=loch;p.hp=0;if(!AUTO.an)lives--;Ton.play('tot');slow=.45;if(p.on||!loch)p.vx*=.4;p.raus=setTimeout(nachTod,loch?1100:2100)}
 function nachTod(){clearTimeout(p.raus);slow=1;if(lives>0)weiter();else ende(false)}
 function sieg(){slow=.25;hit=.12;shake=26;Ton.heat(0);for(const z of Z)if(!z.tot){z.hp=0;treffer(z,1,1,false)}setTimeout(()=>slow=1,1300);setTimeout(()=>{Ton.music(false);Ton.play('sieg');ende(true)},2700)}
@@ -105,20 +105,25 @@ function tip2Malen(){if(state!='play'||!AZ||AZ.tot||window.AUTO&&AUTO.an)return;
 function VISIER(g,X,Y,r,lock,c,a){g.save();g.globalAlpha=a;g.strokeStyle=lock?'#ff3a1e':'#fff1d6';g.lineWidth=Math.max(1.6,(lock?2.6:1.8)*c);g.shadowColor='#000';g.shadowBlur=4*c;g.beginPath();g.arc(X,Y,r,0,7);for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1]]){g.moveTo(X+u*r*.45,Y+v*r*.45);g.lineTo(X+u*r*1.6,Y+v*r*1.6)}g.stroke();if(lock){g.shadowBlur=0;g.fillStyle='#ff3a1e';g.beginPath();g.arc(X,Y,2.6*c,0,7);g.fill()}g.restore()}
 
 // ---------- Ablauf ----------
+// Absprung im Lauf: Tempo in der Luft so wählen, dass Rob nicht in einem Loch landet. 0 = kein Loch im Weg, normaler Sprung
+function sprungZiel(d){const t=(1075+Math.sqrt(1075*1075+4900*Math.max(0,GY-p.y)))/2450,frei=x=>!imLoch(x-24)&&!imLoch(x+24);
+ if(!LEVEL.loecher.some(([a,b])=>d>0?p.x<b*U&&p.x+490*t>a*U:p.x>a*U&&p.x-490*t<b*U))return 0;
+ for(let k=0;k<=230;k+=5)for(const v of[470+k,470-k])if(v<=650&&v>=240&&frei(p.x+d*v*t))return d*v;return d*470}
 function schritt(dt){
  T+=dt;const inp=state=='play'&&!p.dead;
  // Robbie
  let mv=inp?(keys.r?1:0)-(keys.l?1:0):0;TIP2.w=Math.max(0,TIP2.w-dt);TIP2.mt=Math.max(0,TIP2.mt-dt);if(keys.f&&!TIP2.fv&&!AUTO.an)TIP2.w=.6;TIP2.fv=keys.f;AZ=p?naechster():null;if(inp&&TIP2.w>0&&AZ&&!AUTO.an)p.d=Math.sign(AZ.x-p.x)||p.d;else if(mv)p.d=mv;
- p.vx=lerp(p.vx,mv*470,1-Math.exp(-dt*(p.on?(mv?14:16):4.5)));if(Math.abs(p.vx)<4)p.vx=0;
+ if(p.on&&!p.hocke||p.ziel*mv<0)p.ziel=0;if(p.ziel)p.vx=lerp(p.vx,p.ziel,1-Math.exp(-dt*18));else p.vx=lerp(p.vx,mv*470,1-Math.exp(-dt*(p.on?(mv?14:16):mv?7:2.2)));if(Math.abs(p.vx)<4)p.vx=0;
  p.buf-=dt;p.coy-=dt;if(p.buf>0&&p.coy>0&&inp&&!p.hocke){p.hocke=.001;p.buf=0}
- if(p.hocke){p.hocke+=dt;if(!inp)p.hocke=0;else if(p.hocke>(Math.abs(p.vx)>150?.085:.125)){p.vy=-1075;p.on=false;p.coy=0;p.hocke=0;p.flug=0;Ton.play('sprung');rauch(p.x,p.y,6,'#8d7a62',0,.8)}else if(p.vy>0)p.vy=0}
+ if(p.hocke){const lf=mv||(Math.abs(p.vx)>150?Math.sign(p.vx):0);p.hocke+=dt;if(!inp)p.hocke=0;else if(lf||p.hocke>.06){p.vy=-1075;p.on=false;p.imLauf=lf;p.ziel=lf?sprungZiel(lf):0;if(lf)p.vx=p.ziel||lf*Math.max(470,Math.abs(p.vx));p.coy=0;p.hocke=0;p.flug=0;Ton.play('sprung');rauch(p.x,p.y,6,'#8d7a62',0,.8)}else if(p.vy>0)p.vy=0}
  p.flug+=dt;
- if(!keys.j&&!keys.u&&p.flug>.10&&p.vy<-380&&!p.dead)p.vy=lerp(p.vy,-380,1-Math.exp(-dt*16));
+ if(!keys.j&&!keys.u&&!p.ziel&&p.flug>.10&&p.vy<-380&&!p.dead)p.vy=lerp(p.vy,-380,1-Math.exp(-dt*16));
  if(!p.hocke||p.on)p.vy=Math.min(p.vy+2450*dt,1300);let nx=clamp(p.x+p.vx*dt,arena?arena-VW*.5:40,arena?arena+VW*.46:LEN*U),ny=p.y+p.vy*dt;const was=p.on;p.on=false;
  for(const b of kisten()){if(ny>b.top+8&&ny-150<b.bot&&p.y>b.top+8){if(nx+26>b.x0&&p.x+26<=b.x0+2){nx=b.x0-26;p.vx=Math.min(0,p.vx)}else if(nx-26<b.x1&&p.x-26>=b.x1-2){nx=b.x1+26;p.vx=Math.max(0,p.vx)}}
   if(nx+20>b.x0&&nx-20<b.x1&&p.vy>=0&&p.y<=b.top+10&&ny>=b.top){ny=b.top;p.on=true}}
+ if(p.vy>=0&&ny>GY&&ny<GY+58&&!p.dead&&imLoch(nx))for(const[a,b]of LEVEL.loecher){if(p.vx>60&&nx>b*U-34&&nx<b*U){nx=b*U+4;ny=GY;p.y=GY}else if(p.vx<-60&&nx<a*U+34&&nx>a*U){nx=a*U-4;ny=GY;p.y=GY}}
  if(!imLoch(nx)&&p.y<=GY+2&&ny>=GY){ny=GY;p.on=true}else if(ny>GY+4&&imLoch(p.x)){for(const [a,b] of LEVEL.loecher)if(nx>a*U-60&&nx<b*U+60)nx=clamp(nx,a*U+16,b*U-16)}
- if(p.on){if(!was&&p.vy>420){p.land=.24;p.hart=clamp(p.vy/1100,.4,1);Ton.play('land');rauch(nx,ny,5,'#8d7a62',0,.8)}p.vy=0;p.coy=.09}
+ if(p.on){if(!was&&p.vy>420){p.land=.24;p.hart=clamp(p.vy/1100,.4,1);Ton.play('land');rauch(nx,ny,5,'#8d7a62',0,.8)}p.vy=0;p.coy=.15}
  p.x=nx;p.y=ny;if(p.y>GY+430&&!p.dead)stirb(true);
  if(p.on){const o=p.ph;p.ph+=Math.abs(p.vx)*dt/340;if(Math.floor(o*2)!=Math.floor(p.ph*2)&&Math.abs(p.vx)>120)Ton.play('schritt')}
  for(const k of['cool','inv','land','hurt'])p[k]=Math.max(0,p[k]-dt);p.fire+=dt;if(p.dead)p.dead+=dt;
@@ -181,7 +186,7 @@ function malRob(){const x=p.x-cam,y=p.y;if(!p.loch)schatten(x,p.on?p.y:bodenUnte
  // Unterkörper und Oberkörper sind zwei Ebenen. n = Pose, L = Beine, U = Oberkörper, F = Schuss
  const v=Math.abs(p.vx),lauf=v>38,rueck=p.vx*p.d<-30,f=p.fire;let n,ein=0;
  if(p.hocke)n=p.hocke<.035?'c0':'c1';
- else if(!p.on)n=p.vy<-760?'t':p.vy<-250?'j1':p.vy<260?'ja':'j2';
+ else if(!p.on)n=p.imLauf&&p.flug<.03&&p.vy<0?'c0':p.vy<-760?'t':p.vy<-250?'j1':p.vy<260?'ja':'j2';
  else if(p.land>.17&&p.hart>.55&&!(lauf&&p.land<.19))n='c1';
  else if(p.land>(lauf?.13:.05))n='c0';
  else if(lauf){let i=(p.ph*16)|0;i=((rueck?15-i%16:i)%16+16)%16;n='r'+i}
@@ -242,16 +247,19 @@ function bild(t){requestAnimationFrame(bild);const d=Math.min((t-last)/1000,.05)
 
 // ---------- Bedienung ----------
 const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',Space:'j',KeyX:'f',ControlLeft:'f',KeyF:'f',Enter:'f'};
-function dr(k,v){if((k=='j'||(k=='u'&&state=='play'))&&v&&!keys[k]&&p)p.buf=.13;if(k=='f'&&v&&!keys.f&&p&&p.mag>0)p.voll=0;keys[k]=v}
+function dr(k,v){if((k=='j'||(k=='u'&&state=='play'))&&v&&!keys[k]&&p)p.buf=.2;if(k=='f'&&v&&!keys.f&&p&&p.mag>0)p.voll=0;keys[k]=v}
 addEventListener('keydown',e=>{if(state=='nacht'){if(e.code=='KeyV'){Nacht.umschalten();return}if(Nacht.phase=='story'&&(e.code=='Space'||e.code=='Enter')){e.preventDefault();Nacht.skip();return}}if(e.code=='KeyP'||e.code=='Escape'){pause();return}const k=KM[e.code];if(!k||state=='title'||state=='end')return;e.preventDefault();if(state=='pause'){pause();return}if(!e.repeat)dr(k,1)});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)dr(k,0)});
 const tipIds=new Set();function tipW(art,e){if(state=='nacht'){if(Nacht.tipp)Nacht.tipp(art,e.clientX,e.clientY,e.pointerId,e.pointerType)}else if(state=='play')tip2(art,e.clientX,e.clientY,e.pointerId)}
-$('wrap').addEventListener('pointerdown',e=>{if(e.target.tagName!='CANVAS')return;if(state=='nacht'&&Nacht.pause)return pause();if(state=='pause')return pause();if((state=='play'||state=='nacht')&&!(window.AUTO&&AUTO.an)){e.preventDefault();tipIds.add(e.pointerId);try{e.target.setPointerCapture(e.pointerId)}catch(_){}tipW('ab',e)}});
+$('wrap').addEventListener('pointerdown',e=>{if(e.target.tagName!='CANVAS')return;if(state=='nacht'&&Nacht.pause)return pause();if(state=='pause')return pause();if((state=='play'||state=='nacht')&&!(window.AUTO&&AUTO.an)){e.preventDefault();if(state=='play'&&e.pointerType=='touch'){const k=wo(e);if(k){zeiger.set(e.pointerId,k);tasten();return}}tipIds.add(e.pointerId);try{e.target.setPointerCapture(e.pointerId)}catch(_){}tipW('ab',e)}});
 addEventListener('pointermove',e=>{if(tipIds.has(e.pointerId))tipW('zieh',e);else if(e.pointerType=='mouse'&&state=='nacht'&&Nacht.tipp&&!(window.AUTO&&AUTO.an))Nacht.tipp('zeig',e.clientX,e.clientY,e.pointerId,'mouse')});
 for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(tipIds.delete(e.pointerId))tipW('los',e)});
 const zeiger=new Map(),knopf={bL:'l',bR:'r',bU:'u',bD:'d',bJ:'j',bF:'f'};
-function tasten(){const an={};for(const v of zeiger.values())if(v)an[v]=1;for(const i in knopf){const k=knopf[i],v=an[k]?1:0;if(v!=keys[k])dr(k,v);$(i).classList.toggle('on',!!v)}}
-function wo(e){for(const i in knopf){const r=$(i).getBoundingClientRect(),m=16;if(e.clientX>r.left-m&&e.clientX<r.right+m&&e.clientY>r.top-m&&e.clientY<r.bottom+m)return knopf[i]}return null}
+function tasten(){const an={};for(const v of zeiger.values())if(v)for(const c of v)an[c]=1;for(const i in knopf){const k=knopf[i],v=an[k]?1:0;if(v!=keys[k])dr(k,v);$(i).classList.toggle('on',!!v)}}
+function wo(e){if(state=='play'){const L=$('bL').getBoundingClientRect(),R=$('bR').getBoundingClientRect(),cl=(R.left+R.right-L.left-L.right)/4,dx=(e.clientX-(L.left+L.right+R.left+R.right)/4)/cl,dy=((L.top+L.bottom)/2-e.clientY)/cl;
+  if(cl>10&&Math.abs(dx)<1.95&&dy>-1.7&&dy<1.95){const alt=zeiger.get(e.pointerId)||'',hoch_=dy>.68;let h=dx>.3?'r':dx<-.3?'l':alt.includes('r')?'r':alt.includes('l')?'l':'';return h+(hoch_?'u':'')||null}
+  let b=null,bd=1e9;for(const i of['bJ','bF']){const r=$(i).getBoundingClientRect(),q=Math.hypot(e.clientX-(r.left+r.right)/2,e.clientY-(r.top+r.bottom)/2)-r.width/2;if(q<30&&q<bd){bd=q;b=knopf[i]}}return b}
+ for(const i in knopf){const r=$(i).getBoundingClientRect(),m=16;if(e.clientX>r.left-m&&e.clientX<r.right+m&&e.clientY>r.top-m&&e.clientY<r.bottom+m)return knopf[i]}return null}
 $('pad').addEventListener('pointerdown',e=>{e.preventDefault();if(state=='pause'||state=='nacht'&&Nacht.pause){pause();return}zeiger.set(e.pointerId,wo(e));try{e.target.releasePointerCapture(e.pointerId)}catch(_){}tasten()});
 addEventListener('pointermove',e=>{if(zeiger.has(e.pointerId)){zeiger.set(e.pointerId,wo(e));tasten()}});for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(zeiger.delete(e.pointerId))tasten()});
 addEventListener('contextmenu',e=>e.preventDefault());
