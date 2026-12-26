@@ -177,7 +177,7 @@ const pick2=(r,a)=>a[r*a.length|0];
 function malDing(d){const t=DING[d.k],im=IM[t.im],x=d.x-cam;if(x<-450||x>VW+450)return;const s=t.w*U/im.width;schatten(x,d.y,t.w*U*.46,.55);g.drawImage(im,x-im.width*s/2,d.y-im.height*s/2-t.zc*.9877*U,im.width*s,im.height*s)}
 function malRob(){const x=p.x-cam,y=p.y;if(!p.loch)schatten(x,p.on?p.y:bodenUnter(p.x,p.y),p.on?76:52,.55);
  if(p.dead&&!p.loch){const i=clamp(p.dead/.13|0,0,4);spr('d'+i,x+p.d*40,y,p.d);return}
- if(p.inv>0&&!p.dead&&p.hurt<=0&&(T*16|0)%2)g.globalAlpha=.5;
+ 
  // Unterkörper und Oberkörper sind zwei Ebenen. n = Pose, L = Beine, U = Oberkörper, F = Schuss
  const v=Math.abs(p.vx),lauf=v>38,rueck=p.vx*p.d<-30,f=p.fire;let n,ein=0;
  if(p.hocke)n=p.hocke<.035?'c0':'c1';
