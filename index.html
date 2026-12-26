@@ -90,15 +90,15 @@ body.film #msg{bottom:17vh}
 </div>
 
 <style>
-#sicht,#skip{position:absolute;z-index:4;border:1px solid #efe3cc88;background:#0009;color:var(--bone);font:500 clamp(14px,3.4vh,18px)/1 "Barlow Condensed",sans-serif;min-height:44px;padding:0 16px;cursor:pointer}
-#sicht{right:calc(max(18px,env(safe-area-inset-right)) + 54px);top:clamp(64px,17vh,98px)}#skip{right:max(18px,env(safe-area-inset-right));top:14px}
-#sicht:focus-visible,#skip:focus-visible{outline:3px solid var(--bone);outline-offset:2px}
+#skip{position:absolute;z-index:4;border:1px solid #efe3cc88;background:#0009;color:var(--bone);font:500 clamp(14px,3.4vh,18px)/1 "Barlow Condensed",sans-serif;min-height:44px;padding:0 16px;cursor:pointer}
+#sicht{display:none!important}#skip{right:max(18px,env(safe-area-inset-right));top:14px}
+#skip:focus-visible{outline:3px solid var(--bone);outline-offset:2px}
 #unt{position:absolute;left:8%;right:8%;bottom:4.5vh;z-index:3;text-align:center;font-size:clamp(17px,5vh,30px);line-height:1.25;color:#fff6e6;text-shadow:0 2px 3px #000,0 0 12px #000;opacity:0;transition:opacity .35s;pointer-events:none}
 #unt.an{opacity:1}#unt b{display:block;font:400 .78em/1.1 Staatliches,sans-serif;letter-spacing:.06em;color:#f0a35a}
 body:not(.film) #unt{bottom:auto;top:15vh}body:not(.film):has(#boss:not(.hide)) #unt{top:23.5vh}
 </style>
 <button id="skip" class="hide">Überspringen</button><div id="unt" role="status"></div>
-<button id="sicht" class="hide">Ansicht: ganz</button>
+<i id="sicht" hidden></i>
 
 <style>
 .scr{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
