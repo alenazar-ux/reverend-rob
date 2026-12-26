@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Reverend Rob</title>
+<meta name="claude:search" content="Zombie-Actionspiel im Querformat mit zehn Leveln in zwei Kapiteln. Robert war Reverend in einem kleinen Dorf, bis die Toten in seine Kirche kamen. Jetzt jagt er den Entführern seiner Frau Lena hinterher, vom Wachturm im Wald bis ins Krankenhaus, wo Mara die Zombies erschafft. Steuerung per Touch oder Tastatur, Vollbild auf dem Handy, als App installierbar.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0710">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Reverend Rob">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Staatliches&family=Barlow+Condensed:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bone:#efe3cc;--rust:#d8531f;--blood:#a3150f;--soot:#120c0a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--bone);font:500 17px/1.35 "Barlow Condensed",sans-serif}
+#wrap{position:fixed;inset:0;background:#000}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hide{display:none!important}
+h1,h2,.btn,.big{font-family:Staatliches,"Arial Narrow",sans-serif;font-weight:400}
+.btn{appearance:none;border:0;background:var(--rust);color:#1a0b05;font-size:clamp(22px,5.4vh,38px);line-height:1;padding:.42em 1em .36em;cursor:pointer;clip-path:polygon(2% 8%,99% 0,97% 93%,1% 100%)}
+.btn.zwei{background:#efe3cc;font-size:clamp(17px,3.9vh,27px)}
+.btn:focus-visible{outline:3px solid var(--bone);outline-offset:3px}
+#vb{position:fixed;z-index:60;right:max(18px,env(safe-area-inset-right));top:calc(clamp(64px,17vh,98px) + 54px);width:44px;height:44px;border:0;padding:9px;background:#0009;color:var(--bone);cursor:pointer;opacity:.95;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#vb svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:square}
+#vb.an{opacity:.42}#vb.puls{animation:vbp 1.5s ease-in-out 3}@keyframes vbp{50%{box-shadow:0 0 0 5px #d8531faa}}
+#vbH{position:fixed;z-index:60;right:calc(max(18px,env(safe-area-inset-right)) + 54px);top:calc(clamp(64px,17vh,98px) + 50px);max-width:min(380px,58vw);background:#000d;border:1px solid #efe3cc66;color:var(--bone);font:500 16px/1.35 "Barlow Condensed",sans-serif;padding:10px 12px;text-align:left}
+</style>
+</head>
+<body>
+<button id="vb" class="puls" aria-label="Vollbild" title="Vollbild"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="vbP" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><div id="vbH" class="hide" role="status"></div>
+<div id="wrap"><canvas id="c" aria-label="Spielfläche"></canvas><canvas id="w" class="hide"></canvas><canvas id="o" class="hide" aria-label="Spielfläche Level 1"></canvas>
+
+<style>
+#hud{position:absolute;inset:0;pointer-events:none;text-shadow:0 2px 3px #000c}
+#hud .l{position:absolute;left:max(18px,env(safe-area-inset-left));top:12px;display:flex;gap:14px;align-items:flex-start}
+#face{width:clamp(44px,12vh,74px);aspect-ratio:1;background:#2b1a12 center/cover;border:2px solid var(--bone);clip-path:polygon(4% 0,100% 3%,96% 100%,0 96%)}
+#life{width:clamp(130px,26vw,270px);height:clamp(13px,3.2vh,20px);background:#000a;border:2px solid var(--bone);clip-path:polygon(0 0,100% 6%,99% 100%,1% 94%)}
+#life i{display:block;height:100%;width:100%;background:var(--blood);transform-origin:left}
+#ammo{display:flex;gap:4px;margin-top:8px}
+#ammo b{width:clamp(8px,1.5vw,13px);height:clamp(18px,4.6vh,28px);background:linear-gradient(#d02a1c 66%,#d79a3a 66%);border-radius:2px 2px 0 0}
+#ammo b.x{background:#0008;outline:1px solid #efe3cc55;outline-offset:-1px}#ammo.p b:not(.x){background:linear-gradient(#ffd34d 66%,#fff2c0 66%)}
+#hud .r{position:absolute;right:max(18px,env(safe-area-inset-right));top:10px;text-align:right;font-size:clamp(15px,3.4vh,20px)}
+#score{font:400 clamp(28px,7vh,46px)/1 Staatliches,sans-serif}
+#prog{position:absolute;left:50%;top:18px;width:26vw;margin-left:-13vw;height:4px;background:#efe3cc44}#prog i{position:absolute;top:-6px;width:4px;height:16px;background:var(--rust)}
+#boss{position:absolute;left:25%;right:25%;top:44px;text-align:center;font-size:clamp(16px,4vh,24px)}#boss div{height:10px;background:#000a;border:2px solid var(--bone)}#boss i{display:block;height:100%;background:#7f9a2c;transform-origin:left}
+#msg{position:absolute;left:0;right:0;top:27%;text-align:center;font:400 clamp(28px,9vh,66px)/1 Staatliches,sans-serif;opacity:0}
+#pause{pointer-events:auto;position:absolute;right:max(18px,env(safe-area-inset-right));top:clamp(64px,17vh,98px);width:44px;height:44px;border:0;background:#0007;padding:0}
+#pause::before{content:"";display:block;width:14px;height:16px;margin:auto;border:solid var(--bone);border-width:0 5px}
+</style>
+<div id="hud" class="hide">
+  <div class="l"><div id="face"></div><div><div id="life"><i></i></div><div id="ammo"></div></div></div>
+  <div class="r"><div id="score">0</div><div id="lives"></div></div>
+  <div id="prog"><i></i></div>
+  <div id="boss" class="hide">Der Brocken<div><i></i></div></div>
+  <div id="msg"></div>
+  <button id="pause" aria-label="Pause"></button>
+</div>
+
+<style>
+#pad{position:absolute;inset:0;pointer-events:none}
+#pad button{position:absolute;pointer-events:auto;touch-action:none;width:clamp(62px,19vh,104px);aspect-ratio:1;border-radius:50%;border:2px solid #efe3cc88;background:#1a0f0a88;padding:0;display:grid;place-items:center}
+#pad button.on{background:#d8531fcc;border-color:#fff}
+#pad svg{width:52%;fill:none;stroke:var(--bone);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+#bL{left:max(20px,env(safe-area-inset-left));bottom:20px}#bR{left:calc(max(20px,env(safe-area-inset-left)) + clamp(76px,23vh,126px));bottom:20px}
+#pad #bF{right:max(20px,env(safe-area-inset-right));bottom:20px;width:clamp(76px,24vh,128px)}#bJ{right:calc(max(20px,env(safe-area-inset-right)) + clamp(88px,28vh,146px));bottom:20px}
+#pad.fahrt #bJ svg{display:none}#pad.fahrt #bJ::after{content:"HOPP";font:400 clamp(20px,6.4vh,34px)/1 Staatliches,sans-serif;color:var(--bone);padding-top:.12em}
+@media(hover:hover) and (pointer:fine){#pad{display:none}}
+</style>
+<div id="pad" class="hide">
+  <button id="bL" aria-label="Links"><svg viewBox="0 0 50 50"><path d="M31 9 14 25l17 16"/></svg></button>
+  <button id="bR" aria-label="Rechts"><svg viewBox="0 0 50 50"><path d="m19 9 17 16-17 16"/></svg></button>
+  <button id="bJ" aria-label="Springen"><svg viewBox="0 0 50 50"><path d="M25 42V11M11 24l14-14 14 14"/></svg></button>
+  <button id="bF" aria-label="Schießen"><svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="13"/><path d="M25 4v11M25 35v11M4 25h11M35 25h11"/></svg></button>
+</div>
+
+<style>
+#sicht,#skip{position:absolute;z-index:4;border:1px solid #efe3cc88;background:#0009;color:var(--bone);font:500 clamp(14px,3.4vh,18px)/1 "Barlow Condensed",sans-serif;min-height:44px;padding:0 16px;cursor:pointer}
+#sicht{right:calc(max(18px,env(safe-area-inset-right)) + 54px);top:clamp(64px,17vh,98px)}#skip{right:max(18px,env(safe-area-inset-right));top:14px}
+#sicht:focus-visible,#skip:focus-visible{outline:3px solid var(--bone);outline-offset:2px}
+#unt{position:absolute;left:8%;right:8%;bottom:4.5vh;z-index:3;text-align:center;font-size:clamp(17px,5vh,30px);line-height:1.25;color:#fff6e6;text-shadow:0 2px 3px #000,0 0 12px #000;opacity:0;transition:opacity .35s;pointer-events:none}
+#unt.an{opacity:1}#unt b{display:block;font:400 .78em/1.1 Staatliches,sans-serif;letter-spacing:.06em;color:#f0a35a}
+body:not(.film) #unt{bottom:auto;top:15vh}body:not(.film):has(#boss:not(.hide)) #unt{top:23.5vh}#boss:not(.hide)~#msg{top:36%}
+</style>
+<button id="skip" class="hide">Überspringen</button><div id="unt" role="status"></div>
+<button id="sicht" class="hide">Ansicht: ganz</button>
+
+<style>
+.scr{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+#melo{background:#000}#melo div{font:400 clamp(52px,19vh,150px)/1 Staatliches,sans-serif;letter-spacing:.01em}#melo span{display:inline-block;opacity:0}
+#title{place-items:stretch}
+#title .t{position:absolute;left:6%;top:50%;transform:translateY(-52%);text-align:left;width:52%}
+#title h1{margin:0;font-size:clamp(54px,22vh,200px);line-height:.80;color:var(--bone);text-shadow:0 5px 0 #7c1209,0 14px 30px #000b}
+#title h1 img{display:block;height:clamp(100px,36vh,400px);width:auto;margin-left:-1.2vh}#title p{margin:.5em 0 .8em;font-size:clamp(16px,4.3vh,27px);max-width:24em;text-shadow:0 2px 6px #000}
+#title .paar{display:grid;grid-template-columns:repeat(3,auto);gap:7px 9px;margin-top:11px;white-space:nowrap}#title .paar .btn{font-size:clamp(14px,3.4vh,25px);padding:.5em .7em .42em}#title .kap{grid-template-columns:auto auto auto auto;justify-content:start;align-items:center;margin-top:9px}#title .kap b{font:400 clamp(16px,4.4vh,30px)/1 Staatliches,sans-serif;letter-spacing:.03em;color:#f0a35a;padding-right:4px}@media(max-height:470px){#title small{margin-top:.6em}#title h1{margin-bottom:0}#title h1 img{height:27.5vh}#title .t{width:47%}#title .btn{margin-top:0}#title p{margin-top:4px;margin-bottom:8px}}@media(max-height:365px){#title h1 img{height:22vh}#title small{display:none}}.btn:disabled{opacity:.55}
+#title small{display:block;margin-top:1.1em;font-size:clamp(14px,3vh,18px);opacity:.85;text-shadow:0 1px 4px #000}
+#load{position:absolute;left:6%;right:6%;bottom:7%;height:5px;background:#efe3cc33}#load i{display:block;height:100%;width:0;background:var(--rust)}
+#end{background:#0b0605d9}#end h2{font-size:clamp(44px,17vh,130px);margin:0;line-height:.9}#end p{font-size:clamp(18px,5vh,30px);margin:.5em auto 1em;max-width:30em;padding:0 16px}
+#turn{background:#0b0710 url(bilder/r_cover.webp) center top/100% auto no-repeat;z-index:9;place-items:end center;font-size:22px}#turn>div{width:100%;padding:56px 24px max(30px,env(safe-area-inset-bottom));background:linear-gradient(#0b071000,#0b0710e6 42%,#0b0710)}#turn p{margin:10px 0 0}#turn svg{width:76px;stroke:var(--bone);fill:none;stroke-width:4;animation:tn 2.2s ease-in-out infinite}
+@keyframes tn{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media(prefers-reduced-motion:reduce){#turn svg{animation:none;transform:rotate(-90deg)}}
+</style>
+<div id="title" class="scr"><div class="t"><h1><img src="bilder/r_logo.webp" width="900" height="603" alt="Reverend Rob"></h1><p>Früher hat er die Toten begraben. Jetzt stehen sie wieder auf, und sie haben Lena.</p><button class="btn" id="start" disabled>Lädt …</button> <button class="btn zwei" id="autoB" disabled title="Der Computer spielt das ganze Spiel, du schaust zu">Computer spielt</button> <span class="paar"><button class="btn zwei" id="stadt" disabled>Level 2: Stadt</button> <button class="btn zwei" id="dreiB" disabled>Level 3 …</button> <button class="btn zwei" id="vierB" disabled>Level 4 …</button> <button class="btn zwei" id="fuenfB" disabled>Level 5 …</button> <button class="btn zwei" id="sechsB" disabled>Level 6 …</button> <button class="btn zwei" id="siebenB" disabled>Level 7 …</button></span><span class="paar kap"><button class="btn zwei" id="achtB" disabled>Level 8 …</button> <b>Kapitel 2</b> <button class="btn zwei" id="neunB" disabled>Level 9 …</button> <button class="btn zwei" id="zehnB" disabled>Level 10 …</button></span><small id="keys">Pfeiltasten laufen und lenken, Leertaste springen, X oder Maus schießen</small></div><div id="load"><i></i></div></div>
+<style>
+#auto{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:62;display:flex;gap:6px;align-items:center;white-space:nowrap;background:#0c080ad0;border:1px solid #f0a35a77;border-radius:22px;padding:5px 7px 5px 12px;font:600 13px/1 system-ui,sans-serif;color:#f3e6cf;-webkit-user-select:none;user-select:none}
+#auto b{color:#f0a35a;letter-spacing:.06em;font-size:12px}#auto span{opacity:.9;font-variant-numeric:tabular-nums}
+#auto .k{display:flex;gap:3px}#auto i{font-style:normal;width:20px;height:20px;display:grid;place-items:center;border-radius:5px;background:#ffffff14;font-size:11px;opacity:.55}#auto i.an{background:#d9481f;opacity:1;color:#fff}
+#auto button{appearance:none;border:0;cursor:pointer;padding:6px 10px;border-radius:14px;background:#ffffff1c;color:#f3e6cf;font:600 13px/1 system-ui,sans-serif}#auto button.an{background:#d9481f;color:#fff}
+#autoLog{position:fixed;left:max(12px,env(safe-area-inset-left));top:calc(clamp(64px,17vh,98px) + 30px);z-index:59;max-width:min(48vw,400px);font:12px/1.35 system-ui,sans-serif;color:#f3e6cf;pointer-events:none}
+#autoLog div{background:#0a0608b8;padding:4px 9px;border-radius:8px;margin-bottom:3px;border-left:3px solid #f0a35a88}#autoLog .f{color:#ffc2b4;border-left-color:#e2381c}#autoLog .h{color:#ffe39a;border-left-color:#e0a020}
+body.auto #pad button{pointer-events:none}
+.btn.zu{opacity:.3;pointer-events:none;filter:grayscale(1)}body.app #autoB,body.app .btn.zu{display:none!important}.btn.zu::after{content:" \1F512"}
+body.film #auto{top:max(8px,env(safe-area-inset-top));bottom:auto}
+@media(max-width:900px){#auto>b{display:none}#auto{gap:4px;padding:4px 5px 4px 9px}#auto .k{display:none}body.film #auto .k{display:flex}}
+@media(max-height:420px){#auto{font-size:11px;padding:4px 5px 4px 9px;gap:4px}#auto button{padding:5px 8px;font-size:11px}#auto i{width:17px;height:17px}#autoLog{font-size:11px;max-width:44vw}}
+</style>
+<div id="auto" class="hide"><b>COMPUTER SPIELT</b><span id="autoI"></span><span class="k"><i data-k="l">◀</i><i data-k="r">▶</i><i data-k="j">▲</i><i data-k="f">✹</i></span><button data-t="1" class="an">1×</button><button data-t="2">2×</button><button data-t="4">4×</button><button id="autoAus">Selbst spielen</button></div><div id="autoLog" class="hide" aria-live="polite"></div>
+<div id="melo" class="scr hide"><div id="meloT"></div></div>
+<div id="end" class="scr hide"><div><h2 id="endH"></h2><p id="endP"></p><button class="btn hide" id="weiter">Weiter in die Stadt</button> <button class="btn zwei" id="again">Noch mal</button></div></div>
+<div id="turn" class="scr hide"><div><svg viewBox="0 0 100 100"><rect x="30" y="12" width="40" height="76" rx="7"/><path d="M45 79h10"/></svg><p>Dreh dein Handy quer, dann geht es los.</p></div></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<script src="ton.js"></script>
+<script src="nacht.js"></script>
+<script src="boote.js"></script>
+<script src="drei.js"></script>
+<script src="vier.js"></script>
+<script src="fuenf.js"></script>
+<script src="sechs.js"></script>
+<script src="sieben.js"></script>
+<script src="acht.js"></script>
+<script src="neun.js"></script>
+<script src="zehn.js"></script>
+<script src="spiel.js"></script>
+</body>
+</html>
