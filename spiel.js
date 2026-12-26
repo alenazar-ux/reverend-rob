@@ -97,11 +97,17 @@ function modell(k,x){let b=null,bw=1e9;for(const m of TRUPPE[k]){let w=Math.rand
 const hoch=z=>(GROSS[z.m]||1.75)*U*z.gr;
 function zombie(k,x,art){const g_=k=='c'?1:rnd(.93,1.07);const z={k,m:modell(k,x),x,y:GY,vy:0,d:x<p.x?1:-1,hp:ZT[k].hp,ph:Math.random(),v:ZT[k].v*rnd(.85,1.25),st:'walk',t:0,kx:0,hurt:0,rise:art=='g'?1:0,gr:g_,snd:rnd(.5,4)};Z.push(z);if(art=='g'){rauch(x,GY,9,'#7d684f',0,1.1);Ton.play('stoehn',1,.4)}return z}
 
+// ---------- Level 2: tippen links oder rechts von Rob, dann dreht er sich dorthin und schießt ----------
+const TIP2={an:0,id:null,d:1,w:0,x:0,y:0,mt:0};
+function tip2(art,cx,cy,id){if(state!='play'||!p||p.dead)return;const r=cv.getBoundingClientRect();if(!r.width||!r.height)return;const ar=cv.width/cv.height,er=r.width/r.height;let w=r.width,h=r.height,ox=0,oy=0;if(er>ar){w=h*ar;ox=(r.width-w)/2}else{h=w/ar;oy=(r.height-h)/2}const x=(cx-r.left-ox)/w*VW,y=(cy-r.top-oy)/h*VH;
+ if(art=='ab'){TIP2.an=1;TIP2.id=id;TIP2.w=.6;if(p.mag>0)p.voll=0}else if(TIP2.id!==id)return;if(art=='los'){TIP2.an=0;TIP2.id=null;return}TIP2.x=x;TIP2.y=y;TIP2.mt=.5;const rx=p.x-cam;if(Math.abs(x-rx)>24)TIP2.d=x>rx?1:-1}
+function tip2Malen(){if(state!='play'||(TIP2.mt<=0&&!TIP2.an)||window.AUTO&&AUTO.an)return;const a=TIP2.an?1:TIP2.mt/.5,X=TIP2.x,Y=TIP2.y,r=20;g.save();g.setTransform(scale,0,0,scale,0,0);g.globalAlpha=.85*a;g.strokeStyle='#fff1d6';g.lineWidth=2.5;g.beginPath();g.arc(X,Y,r,0,7);g.moveTo(X-r*1.6,Y);g.lineTo(X-r*.45,Y);g.moveTo(X+r*.45,Y);g.lineTo(X+r*1.6,Y);g.moveTo(X,Y-r*1.6);g.lineTo(X,Y-r*.45);g.moveTo(X,Y+r*.45);g.lineTo(X,Y+r*1.6);g.stroke();g.fillStyle='#ff4a2a';g.beginPath();g.arc(X,Y,3,0,7);g.fill();g.restore()}
+
 // ---------- Ablauf ----------
 function schritt(dt){
  T+=dt;const inp=state=='play'&&!p.dead;
  // Robbie
- let mv=inp?(keys.r?1:0)-(keys.l?1:0):0;if(mv)p.d=mv;
+ let mv=inp?(keys.r?1:0)-(keys.l?1:0):0;TIP2.w=Math.max(0,TIP2.w-dt);TIP2.mt=Math.max(0,TIP2.mt-dt);if(inp&&(TIP2.an||TIP2.w>0))p.d=TIP2.d;else if(mv)p.d=mv;
  p.vx=lerp(p.vx,mv*470,1-Math.exp(-dt*(p.on?(mv?14:16):4.5)));if(Math.abs(p.vx)<4)p.vx=0;
  p.buf-=dt;p.coy-=dt;if(p.buf>0&&p.coy>0&&inp&&!p.hocke){p.hocke=.001;p.buf=0}
  if(p.hocke){p.hocke+=dt;if(!inp)p.hocke=0;else if(p.hocke>(Math.abs(p.vx)>150?.085:.125)){p.vy=-1075;p.on=false;p.coy=0;p.hocke=0;p.flug=0;Ton.play('sprung');rauch(p.x,p.y,6,'#8d7a62',0,.8)}else if(p.vy>0)p.vy=0}
@@ -115,7 +121,7 @@ function schritt(dt){
  p.x=nx;p.y=ny;if(p.y>GY+430&&!p.dead)stirb(true);
  if(p.on){const o=p.ph;p.ph+=Math.abs(p.vx)*dt/340;if(Math.floor(o*2)!=Math.floor(p.ph*2)&&Math.abs(p.vx)>120)Ton.play('schritt')}
  for(const k of['cool','inv','land','hurt'])p[k]=Math.max(0,p[k]-dt);p.fire+=dt;if(p.dead)p.dead+=dt;
- if(inp){if(keys.f)schuss();if(p.mag<6){p.rel-=dt;if(p.rel<=0){p.mag++;p.rel=p.voll?.13:.20;Ton.play('laden');if(p.mag>=6){p.voll=0;Ton.play('pump')}}}}
+ if(inp){if(keys.f||TIP2.an||TIP2.w>0){const s0=shots;schuss();if(shots>s0||p.voll)TIP2.w=0}if(p.mag<6){p.rel-=dt;if(p.rel<=0){p.mag++;p.rel=p.voll?.13:.20;Ton.play('laden');if(p.mag>=6){p.voll=0;Ton.play('pump')}}}}
  comboT-=dt;if(comboT<=0)combo=0;
  // Wellen
  while(wave<LEVEL.wellen.length&&p.x>LEVEL.wellen[wave][0]*U&&state=='play'){for(const w of LEVEL.wellen[wave].slice(1)){if(w[0]=='g')zombie(Math.random()<.7?'a':'b',p.x+w[1]*U,'g');else{const l=w[2]=='l',e=l?cam-90+rnd(-60,0):Math.max(cam+VW+90,p.x+w[1]*U);zombie(w[0],e+(l?0:rnd(0,80)))}}if(wave>5)zombie('a',cam+VW+rnd(180,420));wave++}
@@ -231,14 +237,17 @@ function malTitel(){g.setTransform(scale,0,0,scale,0,0);
 
 function bild(t){requestAnimationFrame(bild);const d=Math.min((t-last)/1000,.05);if(AUTO.an)autoRahmen(d);freiTakt();if(state=='play')mess2(t-last);last=t;if(!sky)return;const quer=!$('turn').classList.contains('hide');
  if(state=='title'){T+=d;malTitel();return}if(state=='melo'||state=='nacht'||level=='nacht'){return}if(state=='pause'||quer)return;
- if(hit>0){hit-=d;male();return}if(state=='play'||state=='end'){const au=AUTO.an&&state=='play';let r=d*(state=='end'?1:slow)*(au?AUTO.tempo:1);while(r>0){const q=Math.min(r,1/60);if(au)auto2D(q);schritt(q);r-=q}male()}}
+ if(hit>0){hit-=d;male();return}if(state=='play'||state=='end'){const au=AUTO.an&&state=='play';let r=d*(state=='end'?1:slow)*(au?AUTO.tempo:1);while(r>0){const q=Math.min(r,1/60);if(au)auto2D(q);schritt(q);r-=q}male();tip2Malen()}}
 
 // ---------- Bedienung ----------
 const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'j',KeyW:'j',Space:'j',KeyX:'f',ControlLeft:'f',KeyF:'f',Enter:'f'};
 function dr(k,v){if(k=='j'&&v&&!keys.j&&p)p.buf=.13;if(k=='f'&&v&&!keys.f&&p&&p.mag>0)p.voll=0;keys[k]=v}
 addEventListener('keydown',e=>{if(state=='nacht'){if(e.code=='KeyV'){Nacht.umschalten();return}if(Nacht.phase=='story'&&(e.code=='Space'||e.code=='Enter')){e.preventDefault();Nacht.skip();return}}if(e.code=='KeyP'||e.code=='Escape'){pause();return}const k=KM[e.code];if(!k||state=='title'||state=='end')return;e.preventDefault();if(state=='pause'){pause();return}if(!e.repeat)dr(k,1)});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)dr(k,0)});
-$('wrap').addEventListener('pointerdown',e=>{if(e.target.tagName!='CANVAS')return;if(state=='nacht'&&Nacht.pause)return pause();if(e.pointerType=='mouse'&&(state=='play'||state=='nacht'))dr('f',1);if(state=='pause')pause()});addEventListener('pointerup',e=>{if(e.pointerType=='mouse')dr('f',0)});
+const tipIds=new Set();function tipW(art,e){if(state=='nacht'){if(Nacht.tipp)Nacht.tipp(art,e.clientX,e.clientY,e.pointerId)}else if(state=='play')tip2(art,e.clientX,e.clientY,e.pointerId)}
+$('wrap').addEventListener('pointerdown',e=>{if(e.target.tagName!='CANVAS')return;if(state=='nacht'&&Nacht.pause)return pause();if(state=='pause')return pause();if((state=='play'||state=='nacht')&&!(window.AUTO&&AUTO.an)){e.preventDefault();tipIds.add(e.pointerId);try{e.target.setPointerCapture(e.pointerId)}catch(_){}tipW('ab',e)}});
+addEventListener('pointermove',e=>{if(tipIds.has(e.pointerId))tipW('zieh',e);else if(e.pointerType=='mouse'&&state=='nacht'&&Nacht.tipp&&!(window.AUTO&&AUTO.an))Nacht.tipp('zeig',e.clientX,e.clientY,e.pointerId)});
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(tipIds.delete(e.pointerId))tipW('los',e)});
 const zeiger=new Map(),knopf={bL:'l',bR:'r',bJ:'j',bF:'f'};
 function tasten(){const an={};for(const v of zeiger.values())if(v)an[v]=1;for(const i in knopf){const k=knopf[i],v=an[k]?1:0;if(v!=keys[k])dr(k,v);$(i).classList.toggle('on',!!v)}}
 function wo(e){for(const i in knopf){const r=$(i).getBoundingClientRect(),m=16;if(e.clientX>r.left-m&&e.clientX<r.right+m&&e.clientY>r.top-m&&e.clientY<r.bottom+m)return knopf[i]}return null}
@@ -262,7 +271,7 @@ try{if('serviceWorker'in navigator&&location.protocol=='https:'&&self===top&&!/c
 const HMAX=[1080,900,740,600];let hs_=matchMedia('(pointer:coarse)').matches?1:0,hT=0,hN=0;function mess2(ms){if(ms>250||hs_>2)return;hT+=ms;if(++hN<50)return;const m=hT/hN;hT=hN=0;if(m>20){hs_++;groesse()}}
 function groesse(){const w=innerWidth,h=innerHeight,touch=matchMedia('(pointer:coarse)').matches;$('turn').classList.toggle('hide',!(h>w*1.05&&(touch||w<700)));const q=Math.min(devicePixelRatio||1,2),H=Math.min(h*q,HMAX[hs_]);scale=H/VH;VW=clamp(VH*w/h,960,1720);cv.width=Math.round(VW*scale);cv.height=Math.round(H);cv.style.objectFit='contain'}
 addEventListener('resize',groesse);addEventListener('orientationchange',()=>setTimeout(groesse,250));groesse();
-if(matchMedia('(pointer:coarse)').matches)$('keys').textContent='Links laufen und lenken, rechts springen und schießen. Handy quer halten.';
+if(matchMedia('(pointer:coarse)').matches)$('keys').textContent='Links laufen und lenken, rechts springen. Tipp auf einen Zombie, dann schießt Rob auf ihn. Handy quer halten.';
 
 function melo(fertig){state='melo';$('title').classList.add('hide');$('melo').classList.remove('hide');const f=['#ff4d4d','#ff9f1c','#ffe14d','#4ddb6e','#3ec6ff','#7a7bff','#d65cff','#ff5fa2','#ff4d4d','#ffb21c'];$('meloT').innerHTML=[...'Melo Games'].map((c,i)=>c==' '?'&nbsp;':`<span style="color:${f[i]}">${c}</span>`).join('');Ton.play('ping');const zu=()=>{$('melo').classList.add('hide');fertig()};
  if(window.gsap){gsap.timeline({onComplete:zu}).fromTo('#meloT span',{opacity:0,y:-60,scale:.4},{opacity:1,y:0,scale:1,duration:.5,stagger:.055,ease:'back.out(2.4)'}).to('#meloT',{opacity:0,duration:.35,delay:.75}).set('#meloT',{opacity:1})}else{document.querySelectorAll('#meloT span').forEach(s=>s.style.opacity=1);setTimeout(zu,1600)}}

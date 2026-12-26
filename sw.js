@@ -1,5 +1,5 @@
 // Reverend Rob: Offline-Speicher für die installierte App. Die Version ändert sich bei jedem Hochladen, dann wird alles neu geholt.
-const V='rr-1798250392',KERN=['./','index.html','spiel.js','nacht.js','drei.js','vier.js','fuenf.js','sechs.js','sieben.js','acht.js','neun.js','zehn.js','boote.js','ton.js','manifest.webmanifest','icon-192.png','icon-512.png'];
+const V='rr-1798251711',KERN=['./','index.html','spiel.js','nacht.js','drei.js','vier.js','fuenf.js','sechs.js','sieben.js','acht.js','neun.js','zehn.js','boote.js','ton.js','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(KERN)).catch(()=>{}).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!=V).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!='GET'||r.headers.has('range'))return;
