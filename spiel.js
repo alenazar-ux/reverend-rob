@@ -287,7 +287,7 @@ function melo(fertig){state='melo';$('title').classList.add('hide');$('melo').cl
 // Nach einem Update der Seite geht es am letzten Speicherpunkt weiter.
 let alt=null;const hot=window.claude&&window.claude.hot;try{hot&&hot.snapshot&&hot.snapshot(()=>state=='play'||state=='pause'?{cp,score,lives,kills}:null);hot&&hot.ready&&hot.ready(d=>{if(d&&d.cp)alt=d})}catch(e){}
 function los(){if(!alt&&nachtDa){nacht();return}spiel();if(alt){({cp,score,lives,kills}=alt);alt=null;weiter()}}
-$('start').addEventListener('click',()=>{Ton.init();vollbild();setTimeout(()=>melo(los),120)});$('again').addEventListener('click',()=>{Ton.init();vollbild();level=='nacht'?nacht(Nacht.wieder):spiel()});
+$('start').addEventListener('click',()=>{const n=alt?1:stand();if(n<2)return vonVorne();Ton.init();vollbild();if(n>2)holLevel(n).catch(()=>{});setTimeout(()=>melo(()=>n==2?spiel():abLevel(n)),120)});$('neuB').addEventListener('click',vonVorne);$('again').addEventListener('click',()=>{Ton.init();vollbild();level=='nacht'?nacht(Nacht.wieder):spiel()});
 $('stadt').addEventListener('click',()=>{Ton.init();vollbild();setTimeout(()=>melo(spiel),120)});$('weiter').addEventListener('click',()=>{Ton.init();level=='nacht'?spiel(Nacht.score):abLevel(3,score)});$('dreiB').addEventListener('click',()=>{Ton.init();vollbild();holLevel(3).catch(()=>{});setTimeout(()=>melo(()=>abLevel(3)),120)});$('vierB').addEventListener('click',()=>{Ton.init();vollbild();holLevel(4).catch(()=>{});setTimeout(()=>melo(()=>abLevel(4)),120)});$('fuenfB').addEventListener('click',()=>{Ton.init();vollbild();holLevel(5).catch(()=>{});setTimeout(()=>melo(()=>abLevel(5)),120)});$('sechsB').addEventListener('click',()=>{Ton.init();vollbild();holLevel(6).catch(()=>{});setTimeout(()=>melo(()=>abLevel(6)),120)});$('siebenB').addEventListener('click',()=>{Ton.init();vollbild();holLevel(7).catch(()=>{});setTimeout(()=>melo(()=>abLevel(7)),120)});$('achtB').addEventListener('click',()=>{Ton.init();vollbild();holLevel(8).catch(()=>{});setTimeout(()=>melo(()=>abLevel(8)),120)});$('neunB').addEventListener('click',()=>{Ton.init();vollbild();holLevel(9).catch(()=>{});setTimeout(()=>melo(()=>abLevel(9)),120)});$('zehnB').addEventListener('click',()=>{Ton.init();vollbild();holLevel(10).catch(()=>{});setTimeout(()=>melo(()=>abLevel(10)),120)});
 $('skip').addEventListener('click',()=>Nacht.skip());addEventListener('nacht-ende',()=>{state='end';$('weiter').textContent='Weiter in die Stadt'});let nachtDa=false;
 
@@ -300,13 +300,13 @@ function holLevel(n){return lade_[n]||(lade_[n]=(async()=>{for(let k=3;k<=n;k++)
 // Startet Level n; fehlen noch Bilder, steht so lange der Fortschritt da
 function abLevel(n,plus){const go=()=>nacht(LEV[n][2],plus);if(da_[n])return go();state='melo';$('title').classList.add('hide');$('end').classList.add('hide');let L=$('ladeS');if(!L){L=document.createElement('div');L.id='ladeS';L.style.cssText='position:fixed;inset:0;z-index:20;background:#000;color:#efe3cc;display:grid;place-items:center;font:400 clamp(24px,8vh,44px)/1.2 Staatliches,sans-serif;letter-spacing:.04em';document.body.appendChild(L)}
  L.style.display='grid';Nacht.eilig=true;const zeig=()=>{let fertig_=0,k=n;for(let i=3;i<=n;i++){if(da_[i])fertig_++;else{k=i;break}}L.textContent='Level '+n+' lädt '+Math.round((fertig_+(ladeQ[k]||0))/(n-2)*100)+' %'};zeig();const uhr=setInterval(zeig,150),zu=()=>{clearInterval(uhr);Nacht.eilig=false;L.style.display='none'};
- holLevel(n).then(()=>{zu();go()}).catch(e=>{console.warn('Level '+n+' nicht geladen',e);zu();state='title';$('title').classList.remove('hide');const b=$(LEV[n][0]);b.textContent='Nicht geladen, noch mal tippen';setTimeout(()=>b.textContent='Level '+n+': '+LEV[n][1],6000)})}
+ holLevel(n).then(()=>{zu();go()}).catch(e=>{console.warn('Level '+n+' nicht geladen',e);zu();state='title';$('title').classList.remove('hide');const b=$(LEV[n][0]);b.textContent='Level '+n+': '+LEV[n][1];$('start').textContent='Noch mal versuchen'})}
 // Für das Spielen ohne Internet: die übrigen Dateien nur in den Speicher der App legen, einzeln und ohne sie zu entpacken
 async function vorab(){try{if(!('serviceWorker'in navigator)||!navigator.serviceWorker.controller)return;const L=await(await fetch('bilder/vorab.json')).json();for(const u of L){if(await caches.match(u))continue;await(await fetch(u,{priority:'low'})).blob();await new Promise(r=>setTimeout(r,120))}}catch(e){}}
 const BILDER=['a0','a1','a2','a3','a4','bg_city','bg_road','p_car','p_crate','p_barrel','p_barrel2','p_barrier','p_med','p_ammo','hero','r_start'];
 (async()=>{malHimmel();groesse();let n=0;const weiter_=()=>{$('load').firstChild.style.width=(++n/(BILDER.length+1)*100)+'%'};
  try{A=await (await fetch('bilder/atlas.json')).json();weiter_();await Promise.all(BILDER.map(b=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{IM[b]=i;weiter_();ok()};i.onerror=()=>no(new Error(b));i.src='bilder/'+b+'.webp'})));
-  $('stadt').disabled=false;const s=$('start'),fertig=()=>{$('load').classList.add('hide');s.disabled=false;s.textContent='Press Start';$('autoB').disabled=false};
+  $('stadt').disabled=false;const s=$('start'),fertig=()=>{$('load').classList.add('hide');s.disabled=false;menueKnoepfe();$('autoB').disabled=false};
   $('load').firstChild.style.width='0';Nacht.laden(q=>{$('load').firstChild.style.width=q*100+'%'}).then(()=>{nachtDa=true;fertig();for(const n in LEV){const b=$(LEV[n][0]);b.disabled=false;b.textContent='Level '+n+': '+LEV[n][1]}setTimeout(vorab,2500)}).catch(e=>{console.warn('Level 1 nicht geladen',e);fertig()});$('face').style.backgroundImage='url(bilder/face.webp)'}catch(e){$('start').textContent='Laden fehlgeschlagen, bitte neu öffnen'}})();
 requestAnimationFrame(bild);
 
@@ -321,12 +321,15 @@ window.AUTO=(()=>{const A={an:false,tempo:1,zeit:0,log:[],fehler:0,haenger:0,lvl
  addEventListener('error',e=>{if(A.an)A.notiz('Fehler: '+(e.message||'?')+' ('+String(e.filename||'').split('/').pop()+':'+(e.lineno||0)+')','f')});
  addEventListener('unhandledrejection',e=>{if(A.an)A.notiz('Fehler: '+String(e.reason&&e.reason.message||e.reason).slice(0,140),'f')});
  return A})();
-// Level freischalten: in der App eines nach dem anderen, in der Testversion bei Claude bleiben alle offen
-const TESTV=/claude/.test(location.hostname)||window!==top,LVB=[['stadt',2],['dreiB',3],['vierB',4],['fuenfB',5],['sechsB',6],['siebenB',7],['achtB',8],['neunB',9],['zehnB',10]];let lvlJetzt=0;
-function freiStufe(){try{return +localStorage.getItem('rr-frei')||1}catch(e){return 1}}
-function sperre(){const f=freiStufe();document.body.classList.toggle('app',!TESTV);const k2=document.querySelector('#title .kap b');if(k2)k2.style.display=f<9?'none':'';for(const[id,n]of LVB){const b=$(id);if(b){b.dataset.n='Level '+n;b.classList.toggle('zu',n>f);b.title=n>f?'Erst freigeschaltet, wenn du so weit gekommen bist':''}}}
-function freiTakt(){const n=level=='stadt'&&state=='play'?2:level=='nacht'&&window.Nacht&&Nacht.an&&Nacht.phase!='story'?Nacht.kapitel:0;if(n&&n!=lvlJetzt){lvlJetzt=n;if(window.Nacht)Nacht.eilig=false;if(n>1&&n<10)setTimeout(()=>holLevel(n+1).catch(()=>{}),n==2?4000:9000);try{if(n>freiStufe())localStorage.setItem('rr-frei',n)}catch(e){}sperre()}}
-sperre();
+// Es gibt keine Levelauswahl: gespielt wird Level für Level. Der Hauptknopf startet bei Level 1 oder geht im zuletzt erreichten Level weiter.
+// Nur in der Testversion bei Claude öffnet fünfmal Tippen auf den Schriftzug die Levelliste zum Testen.
+const TESTV=/claude/.test(location.hostname)||window!==top;document.body.classList.toggle('app',!TESTV);let lvlJetzt=0,standJetzt=0;
+function stand(){try{const n=+localStorage.getItem('rr-stand');return n>1&&n<11?n:1}catch(e){return 1}}
+function merkeStand(n){if(n==standJetzt||AUTO.an)return;standJetzt=n;try{localStorage.setItem('rr-stand',n)}catch(e){}}
+function menueKnoepfe(){const n=stand();$('start').textContent=n>1?'Weiter: Level '+n:'Press Start';$('neuB').classList.toggle('hide',n<2)}
+function vonVorne(){Ton.init();vollbild();setTimeout(()=>melo(los),120)}
+if(TESTV){let z=0,zt=0;document.querySelector('#title h1').addEventListener('click',()=>{const t=Date.now();z=t-zt<700?z+1:1;zt=t;if(z>4)document.body.classList.add('liste')})}
+function freiTakt(){const kap=level=='stadt'&&state=='play'?2:level=='nacht'&&window.Nacht&&Nacht.an?Nacht.kapitel:0;if(kap)merkeStand(kap);const n=level=='nacht'&&kap&&Nacht.phase=='story'?0:kap;if(n&&n!=lvlJetzt){lvlJetzt=n;if(window.Nacht)Nacht.eilig=false;if(n>1&&n<10)setTimeout(()=>holLevel(n+1).catch(()=>{}),n==2?4000:9000)}}
 function autoRahmen(d){const A=AUTO;A.zeit+=d;let L='';
  if(state=='title'){if(A.zeit>2.5){A.notiz('Zurück im Menü, der Computer hört auf.');A.aus()}return}
  if(state=='melo')L='Start';else if(level=='nacht'&&window.Nacht){const k=Nacht.kapitel,ph=Nacht.phase;L=(ph=='story'?'Film, ':'')+'Level '+k}else if(level=='stadt')L='Level 2';
