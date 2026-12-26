@@ -48,7 +48,8 @@ h1,h2,.btn,.big{font-family:Staatliches,"Arial Narrow",sans-serif;font-weight:40
 #score{font:400 clamp(28px,7vh,46px)/1 Staatliches,sans-serif}
 #prog{position:absolute;left:50%;top:18px;width:26vw;margin-left:-13vw;height:4px;background:#efe3cc44}#prog i{position:absolute;top:-6px;width:4px;height:16px;background:var(--rust)}
 #boss{position:absolute;left:25%;right:25%;top:44px;text-align:center;font-size:clamp(16px,4vh,24px)}#boss div{height:10px;background:#000a;border:2px solid var(--bone)}#boss i{display:block;height:100%;background:#7f9a2c;transform-origin:left}
-#msg{position:absolute;left:0;right:0;top:27%;text-align:center;font:400 clamp(28px,9vh,66px)/1 Staatliches,sans-serif;opacity:0}
+#msg{position:absolute;left:0;right:0;top:auto;bottom:3.4vh;margin:0 auto;width:fit-content;max-width:46vw;padding:.30em 1.4em .24em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:400 clamp(16px,5vh,28px)/1.05 Staatliches,sans-serif;letter-spacing:.05em;background:linear-gradient(90deg,#0000,#000b 16%,#000b 84%,#0000);opacity:0;pointer-events:none;z-index:3}
+body.film #msg{bottom:17vh}
 #pause{pointer-events:auto;position:absolute;right:max(18px,env(safe-area-inset-right));top:clamp(64px,17vh,98px);width:44px;height:44px;border:0;background:#0007;padding:0}
 #pause::before{content:"";display:block;width:14px;height:16px;margin:auto;border:solid var(--bone);border-width:0 5px}
 </style>
@@ -66,7 +67,15 @@ h1,h2,.btn,.big{font-family:Staatliches,"Arial Narrow",sans-serif;font-weight:40
 #pad button{position:absolute;pointer-events:auto;touch-action:none;width:clamp(62px,19vh,104px);aspect-ratio:1;border-radius:50%;border:2px solid #efe3cc88;background:#1a0f0a88;padding:0;display:grid;place-items:center}
 #pad button.on{background:#d8531fcc;border-color:#fff}
 #pad svg{width:52%;fill:none;stroke:var(--bone);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
-#bL{left:max(20px,env(safe-area-inset-left));bottom:20px}#bR{left:calc(max(20px,env(safe-area-inset-left)) + clamp(76px,23vh,126px));bottom:20px}
+#pad #bL,#pad #bR,#pad #bU,#pad #bD{width:clamp(50px,14.2vh,80px)}
+#bL{left:max(14px,env(safe-area-inset-left));bottom:calc(14px + clamp(54px,15vh,84px))}
+#bR{left:calc(max(14px,env(safe-area-inset-left)) + 2*clamp(54px,15vh,84px));bottom:calc(14px + clamp(54px,15vh,84px))}
+#bU{left:calc(max(14px,env(safe-area-inset-left)) + clamp(54px,15vh,84px));bottom:calc(14px + 2*clamp(54px,15vh,84px))}
+#bD{left:calc(max(14px,env(safe-area-inset-left)) + clamp(54px,15vh,84px));bottom:14px}
+#pad.fahrt #bU,#pad.fahrt #bD{display:none}
+#pad.fahrt #bL,#pad.fahrt #bR{width:clamp(62px,19vh,104px);bottom:20px}
+#pad.fahrt #bR{left:calc(max(20px,env(safe-area-inset-left)) + clamp(76px,23vh,126px))}
+#pad #bJ svg{display:none}#pad #bJ::after{content:"HOPP";font:400 clamp(20px,6.4vh,34px)/1 Staatliches,sans-serif;color:var(--bone);padding-top:.12em}
 #pad #bF{right:max(20px,env(safe-area-inset-right));bottom:20px;width:clamp(76px,24vh,128px)}#bJ{right:calc(max(20px,env(safe-area-inset-right)) + clamp(88px,28vh,146px));bottom:20px}
 #pad.fahrt #bJ svg{display:none}#pad.fahrt #bJ::after{content:"HOPP";font:400 clamp(20px,6.4vh,34px)/1 Staatliches,sans-serif;color:var(--bone);padding-top:.12em}
 @media(hover:hover) and (pointer:fine){#pad{display:none}}
@@ -74,6 +83,8 @@ h1,h2,.btn,.big{font-family:Staatliches,"Arial Narrow",sans-serif;font-weight:40
 <div id="pad" class="hide">
   <button id="bL" aria-label="Links"><svg viewBox="0 0 50 50"><path d="M31 9 14 25l17 16"/></svg></button>
   <button id="bR" aria-label="Rechts"><svg viewBox="0 0 50 50"><path d="m19 9 17 16-17 16"/></svg></button>
+  <button id="bU" aria-label="Vor"><svg viewBox="0 0 50 50"><path d="M9 31 25 14l16 17"/></svg></button>
+  <button id="bD" aria-label="Zurück"><svg viewBox="0 0 50 50"><path d="M9 19 25 36l16-17"/></svg></button>
   <button id="bJ" aria-label="Springen"><svg viewBox="0 0 50 50"><path d="M25 42V11M11 24l14-14 14 14"/></svg></button>
   <button id="bF" aria-label="Schießen"><svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="13"/><path d="M25 4v11M25 35v11M4 25h11M35 25h11"/></svg></button>
 </div>
@@ -84,7 +95,7 @@ h1,h2,.btn,.big{font-family:Staatliches,"Arial Narrow",sans-serif;font-weight:40
 #sicht:focus-visible,#skip:focus-visible{outline:3px solid var(--bone);outline-offset:2px}
 #unt{position:absolute;left:8%;right:8%;bottom:4.5vh;z-index:3;text-align:center;font-size:clamp(17px,5vh,30px);line-height:1.25;color:#fff6e6;text-shadow:0 2px 3px #000,0 0 12px #000;opacity:0;transition:opacity .35s;pointer-events:none}
 #unt.an{opacity:1}#unt b{display:block;font:400 .78em/1.1 Staatliches,sans-serif;letter-spacing:.06em;color:#f0a35a}
-body:not(.film) #unt{bottom:auto;top:15vh}body:not(.film):has(#boss:not(.hide)) #unt{top:23.5vh}#boss:not(.hide)~#msg{top:36%}
+body:not(.film) #unt{bottom:auto;top:15vh}body:not(.film):has(#boss:not(.hide)) #unt{top:23.5vh}
 </style>
 <button id="skip" class="hide">Überspringen</button><div id="unt" role="status"></div>
 <button id="sicht" class="hide">Ansicht: ganz</button>
@@ -104,7 +115,7 @@ body:not(.film) #unt{bottom:auto;top:15vh}body:not(.film):has(#boss:not(.hide)) 
 @keyframes tn{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 @media(prefers-reduced-motion:reduce){#turn svg{animation:none;transform:rotate(-90deg)}}
 </style>
-<div id="title" class="scr"><div class="t"><h1><img src="bilder/r_logo.webp" width="900" height="603" alt="Reverend Rob"></h1><p>Früher hat er die Toten begraben. Jetzt stehen sie wieder auf, und sie haben Lena.</p><button class="btn" id="start" disabled>Lädt …</button> <button class="btn zwei" id="autoB" disabled title="Der Computer spielt das ganze Spiel, du schaust zu">Computer spielt</button> <span class="paar"><button class="btn zwei" id="stadt" disabled>Level 2: Stadt</button> <button class="btn zwei" id="dreiB" disabled>Level 3 …</button> <button class="btn zwei" id="vierB" disabled>Level 4 …</button> <button class="btn zwei" id="fuenfB" disabled>Level 5 …</button> <button class="btn zwei" id="sechsB" disabled>Level 6 …</button> <button class="btn zwei" id="siebenB" disabled>Level 7 …</button></span><span class="paar kap"><button class="btn zwei" id="achtB" disabled>Level 8 …</button> <b>Kapitel 2</b> <button class="btn zwei" id="neunB" disabled>Level 9 …</button> <button class="btn zwei" id="zehnB" disabled>Level 10 …</button></span><small id="keys">Pfeiltasten laufen und lenken, Leertaste springen. Klick auf einen Zombie, dann schießt Rob auf ihn. X schießt geradeaus.</small></div><div id="load"><i></i></div></div>
+<div id="title" class="scr"><div class="t"><h1><img src="bilder/r_logo.webp" width="900" height="603" alt="Reverend Rob"></h1><p>Früher hat er die Toten begraben. Jetzt stehen sie wieder auf, und sie haben Lena.</p><button class="btn" id="start" disabled>Lädt …</button> <button class="btn zwei" id="autoB" disabled title="Der Computer spielt das ganze Spiel, du schaust zu">Computer spielt</button> <span class="paar"><button class="btn zwei" id="stadt" disabled>Level 2: Stadt</button> <button class="btn zwei" id="dreiB" disabled>Level 3 …</button> <button class="btn zwei" id="vierB" disabled>Level 4 …</button> <button class="btn zwei" id="fuenfB" disabled>Level 5 …</button> <button class="btn zwei" id="sechsB" disabled>Level 6 …</button> <button class="btn zwei" id="siebenB" disabled>Level 7 …</button></span><span class="paar kap"><button class="btn zwei" id="achtB" disabled>Level 8 …</button> <b>Kapitel 2</b> <button class="btn zwei" id="neunB" disabled>Level 9 …</button> <button class="btn zwei" id="zehnB" disabled>Level 10 …</button></span><small id="keys">Pfeiltasten laufen, Leertaste springt. Zeig mit der Maus auf einen Zombie und klick, dann schießt Rob.</small></div><div id="load"><i></i></div></div>
 <style>
 #auto{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:62;display:flex;gap:6px;align-items:center;white-space:nowrap;background:#0c080ad0;border:1px solid #f0a35a77;border-radius:22px;padding:5px 7px 5px 12px;font:600 13px/1 system-ui,sans-serif;color:#f3e6cf;-webkit-user-select:none;user-select:none}
 #auto b{color:#f0a35a;letter-spacing:.06em;font-size:12px}#auto span{opacity:.9;font-variant-numeric:tabular-nums}
