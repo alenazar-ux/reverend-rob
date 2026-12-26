@@ -305,7 +305,7 @@ window.AUTO=(()=>{const A={an:false,tempo:1,zeit:0,log:[],fehler:0,haenger:0,lvl
 // Level freischalten: in der App eines nach dem anderen, in der Testversion bei Claude bleiben alle offen
 const TESTV=/claude/.test(location.hostname)||window!==top,LVB=[['stadt',2],['dreiB',3],['vierB',4],['fuenfB',5],['sechsB',6],['siebenB',7],['achtB',8],['neunB',9],['zehnB',10]];let lvlJetzt=0;
 function freiStufe(){try{return +localStorage.getItem('rr-frei')||1}catch(e){return 1}}
-function sperre(){const f=TESTV?99:freiStufe();document.body.classList.toggle('app',!TESTV);const k2=document.querySelector('#title .kap b');if(k2)k2.style.display=f<9?'none':'';for(const[id,n]of LVB){const b=$(id);if(b){b.classList.toggle('zu',n>f);b.title=n>f?'Erst freigeschaltet, wenn du so weit gekommen bist':''}}}
+function sperre(){const f=freiStufe();document.body.classList.toggle('app',!TESTV);const k2=document.querySelector('#title .kap b');if(k2)k2.style.display=f<9?'none':'';for(const[id,n]of LVB){const b=$(id);if(b){b.dataset.n='Level '+n;b.classList.toggle('zu',n>f);b.title=n>f?'Erst freigeschaltet, wenn du so weit gekommen bist':''}}}
 function freiTakt(){const n=level=='stadt'&&state=='play'?2:level=='nacht'&&window.Nacht&&Nacht.an&&Nacht.phase!='story'?Nacht.kapitel:0;if(n&&n!=lvlJetzt){lvlJetzt=n;try{if(n>freiStufe())localStorage.setItem('rr-frei',n)}catch(e){}sperre()}}
 sperre();
 function autoRahmen(d){const A=AUTO;A.zeit+=d;let L='';
