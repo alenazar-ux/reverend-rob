@@ -192,20 +192,10 @@ function tipKandD(z){if(!z||z.tot||z.wurf||!z.m)return false;const d=p.z-z.z;ret
 function tipOrtD(z){const m=z.m.position,h=N.hoch(z),a=proj(m.x,m.y+h*.55,m.z);if(!a[2])return null;const b=proj(m.x,m.y+h,m.z);return[a[0],a[1],Math.max(6,Math.abs(b[1]-a[1])/.45)]}
 function tipSuchD(x,y,alt){let b=null,bw=1e9;const c=N.H/390;for(const z of N.Z){if(!tipKandD(z))continue;const o=tipOrtD(z);if(!o)continue;const w=Math.hypot((x-o[0])/Math.max(o[2]*.34,28*c),(y-o[1])/Math.max(o[2]*.62,34*c))-(z===alt?.5:0);if(w<bw){bw=w;b=z}}return bw<1.4?b:null}
 function tipPunktD(x,y){let b=null,bw=1e9;for(const d of[6,10,15,22,30])for(let a=-.7;a<.71;a+=.035){const X=p.x+a*d,Q=p.z-d,q=proj(X,1.4,Q);if(!q[2])continue;const w=Math.hypot(q[0]-x,q[1]-y);if(w<bw){bw=w;b={x:X,z:Q}}}return b}
-function tipZielD(zA,dt){zielAD=zA;zielPD=null;const K=N.keys,au=window.AUTO&&AUTO.an;if(!TIPD.init){TIPD.init=1;TIPD.x=N.W*.5;TIPD.y=N.H*.5}
- TIPD.w=Math.max(0,TIPD.w-dt);if(K.f&&!TIPD.fv&&!au)TIPD.w=.6;TIPD.fv=K.f;
- if(TIPD.z&&!tipKandD(TIPD.z))TIPD.z=null;
- if(TIPD.an||TIPD.maus)TIPD.z=tipSuchD(TIPD.x,TIPD.y,TIPD.z);else if(TIPD.z){const o=tipOrtD(TIPD.z);if(o){TIPD.x=o[0];TIPD.y=o[1]}}else{const z=tipSuchD(TIPD.x,TIPD.y,null);if(z)TIPD.z=z}
- TIPD.ruh=TIPD.an||TIPD.maus||TIPD.z?0:TIPD.ruh+dt;if(TIPD.ruh>1.8&&!au){const k=1-Math.exp(-dt*1.6);TIPD.x+=(N.W*.5-TIPD.x)*k;TIPD.y+=(N.H*.5-TIPD.y)*k}
- if(au&&K.f&&zA){TIPD.z=zA;const o=tipOrtD(zA);if(o){TIPD.x=o[0];TIPD.y=o[1]}}
- if(TIPD.z)return TIPD.z;TIPD.p=tipPunktD(TIPD.x,TIPD.y);zielPD=TIPD.p;return null}
+function tipZielD(zA,dt){zielAD=zA;zielPD=null;const K=N.keys,au=window.AUTO&&AUTO.an;TIPD.w=Math.max(0,TIPD.w-dt);if(K.f&&!TIPD.fv&&!au)TIPD.w=.6;TIPD.fv=K.f;TIPD.z=zA||null;return zA}/*P27D*/
 const tipFeuerD=()=>TIPD.w>0||!!(window.AUTO&&AUTO.an&&N.keys.f);
-function tippD(art,cx,cy,id,typ){if(zst!='fahrt'||!p||p.tot)return;const c=$('o'),r=c&&c.getBoundingClientRect();if(!r||!r.width||!r.height)return;const x=(cx-r.left)/r.width*N.W,y=(cy-r.top)/r.height*N.H;
- if(typ=='mouse'){TIPD.x=x;TIPD.y=y;TIPD.maus=1;if(art=='ab'){TIPD.z=tipSuchD(x,y,TIPD.z);TIPD.w=.6;if(p.mag>0)p.voll=0}return}
- if(art=='ab'){TIPD.an=1;TIPD.id=id;TIPD.x=x;TIPD.y=y;TIPD.z=tipSuchD(x,y,null);return}
- if(TIPD.id!==id)return;if(art=='zieh'){if(TIPD.an){TIPD.x=x;TIPD.y=y}return}
- if(art=='los'){TIPD.an=0;TIPD.id=null;TIPD.w=.6;if(p.mag>0)p.voll=0}}
-function tipMalenD(g){if(zst!='fahrt'||p.tot)return;const c=N.H/390;let X=TIPD.x,Y=TIPD.y,r=15*c,lock=0;if(TIPD.z){const o=tipOrtD(TIPD.z);if(o){X=o[0];Y=o[1];lock=1;r=Math.max(12*c,Math.min(30*c,o[2]*.15))}}VISIER(g,X,Y,r,lock,c,window.AUTO&&AUTO.an?.55:.92)}
+function tippD(art,cx,cy,id,typ){if(zst!='fahrt'||!p||p.tot)return;if(art=='ab'){TIPD.w=.6;if(p.mag>0)p.voll=0}}
+function tipMalenD(g){if(zst!='fahrt'||p.tot||!TIPD.z||!TIPD.z.m)return;const o=tipOrtD(TIPD.z);if(!o)return;const c=N.H/390;VISIER(g,o[0],o[1],Math.max(12*c,Math.min(30*c,o[2]*.15)),1,c,window.AUTO&&AUTO.an?.55:.92)}
 // ---------- Bild ----------
 let v3,rot_=0,u_T=0;const PRR=[],SKR=[],FRR=[];for(let i=0;i<1024;i++){PRR.push([.5,.5,.5]);SKR.push([.5,.5,.5,.5])}for(let i=0;i<128;i++)FRR.push([.5,.5,.5]);let PRi=0,SKi=0,FRi=0;/*P26D*/
 function proj(x,y,z){v3=v3||new T3.Vector3();v3.set(x,y,z).project(kam);const q=PRR[PRi=(PRi+1)&1023];q[0]=(v3.x*.5+.5)*N.W;q[1]=(-v3.y*.5+.5)*N.H;q[2]=v3.z<1?1:0;return q}

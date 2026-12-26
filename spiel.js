@@ -67,7 +67,7 @@ function schuss(){
  const reach=pw?900:680,ziel=[];
  for(const z of Z)if(!z.tot&&z.rise<=0){const dx=(z.x-p.x)*p.d;if(dx>-10&&dx<reach&&z.y-hoch(z)<my+14&&z.y>my-26)ziel.push({e:z,dx})}
  for(const d of D)if(d.hp>0){const dx=(d.x-p.x)*p.d,h=DING[d.k].b[0][2]*U;if(dx>0&&dx<reach&&d.y-h<my+62&&d.y>my)ziel.push({e:d,dx,o:1})}
- ziel.sort((a,b)=>a.dx-b.dx);let pierce=pw?5:2,any=false;
+ if(AZ&&!AZ.tot&&!AUTO.an&&!ziel.some(q=>q.e===AZ)){const dx=(AZ.x-p.x)*p.d;if(dx>-10&&dx<reach+60)ziel.push({e:AZ,dx})}ziel.sort((a,b)=>a.dx-b.dx);let pierce=pw?5:2,any=false;
  for(const q of ziel){if(pierce<=0)break;pierce--;any=true;if(q.o){dingTreffer(q.e,2);continue}treffer(q.e,(q.e==boss?(q.dx<175?5:q.dx<340?3:2):(q.dx<200?7:q.dx<420?5:3))*(pw?2:1),p.d,q.dx<200)}
  if(any)hits++;
 }
@@ -99,16 +99,16 @@ function zombie(k,x,art){const g_=k=='c'?1:rnd(.93,1.07);const z={k,m:modell(k,x
 
 // ---------- Level 2: links oder rechts neben Rob tippen, dann dreht er sich dorthin und schießt einmal ----------
 const TIP2={an:0,id:null,d:1,w:0,x:0,y:0,mt:0,fv:0};
-function tip2(art,cx,cy,id){if(state!='play'||!p||p.dead)return;const r=cv.getBoundingClientRect();if(!r.width||!r.height)return;const ar=cv.width/cv.height,er=r.width/r.height;let w=r.width,h=r.height,ox=0,oy=0;if(er>ar){w=h*ar;ox=(r.width-w)/2}else{h=w/ar;oy=(r.height-h)/2}const x=(cx-r.left-ox)/w*VW,y=(cy-r.top-oy)/h*VH;
- if(art=='ab'){TIP2.an=1;TIP2.id=id;TIP2.w=.6;if(p.mag>0)p.voll=0}else if(TIP2.id!==id)return;if(art=='los'){TIP2.an=0;TIP2.id=null;return}TIP2.x=x;TIP2.y=y;TIP2.mt=.5;const rx=p.x-cam;if(Math.abs(x-rx)>24)TIP2.d=x>rx?1:-1}
-function tip2Malen(){if(state!='play'||(TIP2.mt<=0&&!TIP2.an)||window.AUTO&&AUTO.an)return;g.save();g.setTransform(scale,0,0,scale,0,0);VISIER(g,TIP2.x,TIP2.y,20,0,1.3,.85*(TIP2.an?1:TIP2.mt/.5));g.restore()}
+let AZ=null;function naechster(){let b=null,bd=1e9;for(const z of Z){if(z.tot||z.rise>0)continue;const d=Math.abs(z.x-p.x);if(d<720&&d<bd){bd=d;b=z}}return b}
+function tip2(art,cx,cy,id){if(state!='play'||!p||p.dead)return;if(art=='ab'){TIP2.w=.6;if(p.mag>0)p.voll=0}}
+function tip2Malen(){if(state!='play'||!AZ||AZ.tot||window.AUTO&&AUTO.an)return;g.save();g.setTransform(scale,0,0,scale,0,0);VISIER(g,AZ.x-cam,AZ.y-hoch(AZ)*.62,18,1,1.3,.9);g.restore()}
 function VISIER(g,X,Y,r,lock,c,a){g.save();g.globalAlpha=a;g.strokeStyle=lock?'#ff3a1e':'#fff1d6';g.lineWidth=Math.max(1.6,(lock?2.6:1.8)*c);g.shadowColor='#000';g.shadowBlur=4*c;g.beginPath();g.arc(X,Y,r,0,7);for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1]]){g.moveTo(X+u*r*.45,Y+v*r*.45);g.lineTo(X+u*r*1.6,Y+v*r*1.6)}g.stroke();if(lock){g.shadowBlur=0;g.fillStyle='#ff3a1e';g.beginPath();g.arc(X,Y,2.6*c,0,7);g.fill()}g.restore()}
 
 // ---------- Ablauf ----------
 function schritt(dt){
  T+=dt;const inp=state=='play'&&!p.dead;
  // Robbie
- let mv=inp?(keys.r?1:0)-(keys.l?1:0):0;TIP2.w=Math.max(0,TIP2.w-dt);TIP2.mt=Math.max(0,TIP2.mt-dt);if(keys.f&&!TIP2.fv&&!AUTO.an)TIP2.w=.6;TIP2.fv=keys.f;if(inp&&(TIP2.an||TIP2.w>0)&&TIP2.mt>0)p.d=TIP2.d;else if(mv)p.d=mv;
+ let mv=inp?(keys.r?1:0)-(keys.l?1:0):0;TIP2.w=Math.max(0,TIP2.w-dt);TIP2.mt=Math.max(0,TIP2.mt-dt);if(keys.f&&!TIP2.fv&&!AUTO.an)TIP2.w=.6;TIP2.fv=keys.f;AZ=p?naechster():null;if(inp&&TIP2.w>0&&AZ&&!AUTO.an)p.d=Math.sign(AZ.x-p.x)||p.d;else if(mv)p.d=mv;
  p.vx=lerp(p.vx,mv*470,1-Math.exp(-dt*(p.on?(mv?14:16):4.5)));if(Math.abs(p.vx)<4)p.vx=0;
  p.buf-=dt;p.coy-=dt;if(p.buf>0&&p.coy>0&&inp&&!p.hocke){p.hocke=.001;p.buf=0}
  if(p.hocke){p.hocke+=dt;if(!inp)p.hocke=0;else if(p.hocke>(Math.abs(p.vx)>150?.085:.125)){p.vy=-1075;p.on=false;p.coy=0;p.hocke=0;p.flug=0;Ton.play('sprung');rauch(p.x,p.y,6,'#8d7a62',0,.8)}else if(p.vy>0)p.vy=0}
@@ -272,7 +272,7 @@ try{if('serviceWorker'in navigator&&location.protocol=='https:'&&self===top&&!/c
 const HMAX=[1080,900,740,600];let hs_=matchMedia('(pointer:coarse)').matches?1:0,hT=0,hN=0;function mess2(ms){if(ms>250||hs_>2)return;hT+=ms;if(++hN<50)return;const m=hT/hN;hT=hN=0;if(m>20){hs_++;groesse()}}
 function groesse(){const w=innerWidth,h=innerHeight,touch=matchMedia('(pointer:coarse)').matches;$('turn').classList.toggle('hide',!(h>w*1.05&&(touch||w<700)));const q=Math.min(devicePixelRatio||1,2),H=Math.min(h*q,HMAX[hs_]);scale=H/VH;VW=clamp(VH*w/h,960,1720);cv.width=Math.round(VW*scale);cv.height=Math.round(H);cv.style.objectFit='contain'}
 addEventListener('resize',groesse);addEventListener('orientationchange',()=>setTimeout(groesse,250));groesse();
-if(matchMedia('(pointer:coarse)').matches)$('keys').textContent='Links das Steuerkreuz zum Laufen. Zieh das Visier auf einen Zombie und lass los, dann schießt Rob. Handy quer halten.';
+if(matchMedia('(pointer:coarse)').matches)$('keys').textContent='Links das Steuerkreuz zum Laufen. Rob zielt von selbst auf den nächsten Zombie, du drückst nur Schießen. Handy quer halten.';
 
 function melo(fertig){state='melo';$('title').classList.add('hide');$('melo').classList.remove('hide');const f=['#ff4d4d','#ff9f1c','#ffe14d','#4ddb6e','#3ec6ff','#7a7bff','#d65cff','#ff5fa2','#ff4d4d','#ffb21c'];$('meloT').innerHTML=[...'Melo Games'].map((c,i)=>c==' '?'&nbsp;':`<span style="color:${f[i]}">${c}</span>`).join('');Ton.play('ping');const zu=()=>{$('melo').classList.add('hide');fertig()};
  if(window.gsap){gsap.timeline({onComplete:zu}).fromTo('#meloT span',{opacity:0,y:-60,scale:.4},{opacity:1,y:0,scale:1,duration:.5,stagger:.055,ease:'back.out(2.4)'}).to('#meloT',{opacity:0,duration:.35,delay:.75}).set('#meloT',{opacity:1})}else{document.querySelectorAll('#meloT span').forEach(s=>s.style.opacity=1);setTimeout(zu,1600)}}

@@ -503,7 +503,7 @@ const BETTREDE=[[1,'Lena','Robbie? Schläfst du?','i_bett1','i_bett5'],[2,'Robbi
 let rede=null;
 function sprich(z){const[n,wer,t]=z,l=STIMMEN.includes(n)?Ton.stimme(n):0;sprAn=l?n:0;const d=l?(SM[n]&&SM[n].d||l):.75+t.length*.062;untertitel(t,0,wer);return d}
 function redeStart(L){for(const z of L)for(const b of[z[3],z[4]])if(b&&!IM[b])bild(b);rede={L,i:-1,t:.9,offen:0,b:L==BETTREDE?'i_bett':L[0][3]||0,alt:0}}
-function redeTakt(dt){if(!rede)return false;rede.t-=dt;rede.alt=Math.max(0,rede.alt-dt*3);if(rede.t<=0){if(rede.ende)rede.ende=2;else if(!rede.pause&&rede.i>=0){rede.pause=1;rede.t=.42;untertitel('')}else{rede.pause=0;rede.i++;const z=rede.L[rede.i];if(!z){rede.ende=1;rede.t=.7}else{rede.d=rede.t=sprich(z);if(z[3]&&z[3]!=rede.b){rede.vor=rede.b;rede.b=z[3];rede.alt=1}}}}return rede.ende!=2}
+function redeTakt(dt){if(!rede)return false;rede.t-=dt;rede.alt=Math.max(0,rede.alt-dt*8);if(rede.t<=0){if(rede.ende)rede.ende=2;else if(!rede.pause&&rede.i>=0){rede.pause=1;rede.t=.42;untertitel('')}else{rede.pause=0;rede.i++;const z=rede.L[rede.i];if(!z){rede.ende=1;rede.t=.7}else{rede.d=rede.t=sprich(z);if(z[3]&&z[3]!=rede.b){rede.vor=rede.b;rede.b=z[3];rede.alt=1}}}}return rede.ende!=2}
 function redeBild(t){const z=rede&&rede.L[Math.max(0,rede.i)],zo=haupt!=SZENEN?1.12+.010*Math.min(9,rede?rede.d-rede.t+(rede.pause?1:0):0)*.5:1.12+.004*t,x=haupt!=SZENEN?0:-.012-.0010*t,y=haupt!=SZENEN?(rede&&rede.b=='w_pferd'?.045:.040):.012;vollB(rede?rede.b:'i_bett2',zo,x,y);if(rede&&rede.alt>0&&rede.vor){g.globalAlpha=rede.alt;vollB(rede.vor,zo,x,y);g.globalAlpha=1}if(rede&&!rede.pause&&!rede.ende&&rede.i>=0&&z&&z[4]){const u=rede.d-rede.t,a=sprAn&&sprAn==z[0]?mundA(z[0]):u>.05&&rede.t>.12?clamp(.5+.7*Math.sin(u*21)+.5*Math.sin(u*12.7+1),0,1):0;if(a>0){g.globalAlpha=a;vollB(z[4],zo,x,y);g.globalAlpha=1}}}
 let SZ=null;
 // Vorgeschichte: Robert war Reverend
@@ -850,29 +850,17 @@ function tipOrt(z){const m=z.m.position,h=hoch(z);v3=v3||V();v3.set(m.x,m.y+h*.5
 function tipSuch(x,y,alt){let b=null,bw=1e9;const c=H/390;for(const z of Z){if(!tipKand(z))continue;const o=tipOrt(z);if(!o)continue;const w=Math.hypot((x-o[0])/Math.max(o[2]*.34,28*c),(y-o[1])/Math.max(o[2]*.62,34*c))-(z===alt?.5:0);if(w<bw){bw=w;b=z}}return bw<(phase=='fenster'?2.2:1.3)?b:null}
 function tipPunkt(x,y){let b=null,bw=1e9;for(const d of[2.5,4,6,9,13,18,25])for(let a=-1.2;a<1.21;a+=.05){const X=p.x+Math.sin(a)*d,Q=p.z-Math.cos(a)*d,q=proj(X,1.15,Q);if(!q[2])continue;const w=Math.hypot(q[0]-x,q[1]-y);if(w<bw){bw=w;b={x:X,z:Q}}}return b}
 const tipRuhe=()=>[W*.5,H*(phase=='fenster'?.5:.56)];
-function tipTakt(dt){const au=window.AUTO&&AUTO.an;if(!TIP.init){TIP.init=1;[TIP.x,TIP.y]=tipRuhe()}
- TIP.w=Math.max(0,TIP.w-dt);if(keys.f&&!TIP.fv&&!au)TIP.w=.6;TIP.fv=keys.f;
- if(phase=='treppe'){TIP.z=null;TIP.p=null;return}
- if(TIP.z&&!tipKand(TIP.z))TIP.z=null;
- if(TIP.an||TIP.maus)TIP.z=tipSuch(TIP.x,TIP.y,TIP.z);
- else if(TIP.z){const o=tipOrt(TIP.z);if(o){TIP.x=o[0];TIP.y=o[1]}}
- else{const z=tipSuch(TIP.x,TIP.y,null);if(z)TIP.z=z}
- TIP.ruh=TIP.an||TIP.maus||TIP.z?0:TIP.ruh+dt;if(TIP.ruh>2.5&&!au){const[rx,ry]=tipRuhe(),k=1-Math.exp(-dt*1.4);TIP.x+=(rx-TIP.x)*k;TIP.y+=(ry-TIP.y)*k}
- TIP.p=TIP.z||phase=='fenster'?null:tipPunkt(TIP.x,TIP.y)}
+function tipTakt(dt){const au=window.AUTO&&AUTO.an;TIP.w=Math.max(0,TIP.w-dt);if(keys.f&&!TIP.fv&&!au)TIP.w=.6;TIP.fv=keys.f;TIP.p=null;TIP.an=0;TIP.maus=0}
 const tipFeuer=()=>TIP.w>0||!!(window.AUTO&&AUTO.an&&keys.f);
-function tipZiel(zA,dt){zielA=zA;tipTakt(dt);zielP=null;if(p.fang&&!p.fang.netz)return p.fang.z;const au=window.AUTO&&AUTO.an;if(au&&keys.f&&zA){if(zA.m&&Z.includes(zA)){TIP.z=zA;const o=tipOrt(zA);if(o){TIP.x=o[0];TIP.y=o[1]}}else return zA}if(TIP.z)return TIP.z;zielP=TIP.p;if(!au)tipHinweis(zA,dt);return null}
+function tipZiel(zA,dt){zielA=zA;tipTakt(dt);zielP=null;if(p.fang&&!p.fang.netz)zA=p.fang.z;TIP.z=zA||null;return zA}
 // Einmal zeigen, wie es geht: ein Zombie ist nah, aber das Visier ist nicht auf ihm
 let tipH=0,tipHT=0;function tipHinweis(zA,dt){if(tipH>=2||!zA||!zA.m||!Z.includes(zA)||p.z-zA.z>9||p.tot){if(tipHT>0)tipHT=0;else tipHT=Math.min(0,tipHT+dt);return}tipHT+=dt;if(tipHT>1.4){tipH++;tipHT=-25;sag(matchMedia('(pointer:coarse)').matches?'Zieh das Visier auf den Zombie!':'Zeig mit der Maus auf den Zombie!',1.8)}}
-function tipFenster(zA,dt){zielA=zA;tipTakt(dt);zielP=null;if(window.AUTO&&AUTO.an)return zA;return TIP.z||zA}
-function tippen(art,cx,cy,id,typ){if(phase=='fahrt'){window.Drei&&Drei.tipp&&Drei.tipp(art,cx,cy,id,typ);return}if(!p||pause||!tipPhase())return;const r=c2.getBoundingClientRect();if(!r.width||!r.height)return;const x=(cx-r.left)/r.width*W,y=(cy-r.top)/r.height*H;
- if(typ=='mouse'){TIP.x=x;TIP.y=y;TIP.maus=1;if(art=='ab'){TIP.z=tipSuch(x,y,TIP.z);TIP.w=.6;if(p.mag>0)p.voll=0}return}
- if(art=='ab'){TIP.an=1;TIP.id=id;TIP.x=x;TIP.y=y;TIP.z=tipSuch(x,y,null);return}
- if(TIP.id!==id)return;if(art=='zieh'){if(TIP.an){TIP.x=x;TIP.y=y}return}
- if(art=='los'){TIP.an=0;TIP.id=null;TIP.w=.6;if(p.mag>0)p.voll=0}}
-function tipMalen(){if(!p||!tipPhase()||phase=='treppe'||p.tot)return;const c=H/390;let X=TIP.x,Y=TIP.y,r=15*c,lock=0;if(TIP.z){const o=tipOrt(TIP.z);if(o){X=o[0];Y=o[1];lock=1;r=clamp(o[2]*.15,12*c,30*c)}}VISIER(g,X,Y,r,lock,c,window.AUTO&&AUTO.an?.55:.92)}
+function tipFenster(zA,dt){zielA=zA;tipTakt(dt);zielP=null;TIP.z=zA||null;return zA}
+function tippen(art,cx,cy,id,typ){if(phase=='fahrt'){window.Drei&&Drei.tipp&&Drei.tipp(art,cx,cy,id,typ);return}if(!p||pause||!tipPhase())return;if(art=='ab'){TIP.w=.6;if(p.mag>0)p.voll=0}}
+function tipMalen(){if(!p||!tipPhase()||phase=='treppe'||p.tot)return;const t=TIP.z;if(!t)return;const c=H/390;let o=null;if(t.m&&Z.includes(t))o=tipOrt(t);else if(!t.m&&t.x!==undefined&&t.z!==undefined){const q=proj(t.x,1.3,t.z);if(q[2])o=[q[0],q[1],90*c]}if(!o)return;VISIER(g,o[0],o[1],clamp(o[2]*.15,12*c,30*c),1,c,window.AUTO&&AUTO.an?.55:.92)}
 // 0 = ganz links, 4 = geradeaus, 8 = ganz rechts
 const winkel=d=>d<4?(d-4)/4*1.18:(d-4)/4*.785;
-function drehen(dt,mv){let s=4;const zz=ziel||zielP;if(zz&&!p.tot){const w=Math.atan2(zz.x-p.x*(gehen()?1:1.2),Math.max(.8,p.z-zz.z));s=clamp(4+w/.785*4*(gehen()?1.15:1.25),0,8);if(gehen()){const a=Math.abs(s-4);s=a<(zz===TIP.z||zz===zielP?.9:1.6)?4:4+Math.sign(s-4)*Math.min(4,Math.max(2,Math.round((a-.6)/2)*2))}p.zh=.45}else if(phase=='fenster'&&mv)s=4+mv*2.6;else if(gehen()&&p.zh>0&&p.soll!==undefined){p.zh-=dt;s=p.soll}p.soll=s;p.dreh=lerp(p.dreh===undefined?4:p.dreh,s,1-Math.exp(-dt*(gehen()?9:12)))}
+function drehen(dt,mv){let s=4;const zz=ziel||zielP;if(zz&&!p.tot){const w=Math.atan2(zz.x-p.x*(gehen()?1:1.2),Math.max(.8,p.z-zz.z));s=clamp(4+w/.785*4*(gehen()?1.15:1.25),0,8);if(gehen()){const a=Math.abs(s-4);s=a<1.6?4:4+Math.sign(s-4)*Math.min(4,Math.max(2,Math.round((a-.6)/2)*2))}p.zh=.45}else if(phase=='fenster'&&mv)s=4+mv*2.6;else if(gehen()&&p.zh>0&&p.soll!==undefined){p.zh-=dt;s=p.soll}p.soll=s;p.dreh=lerp(p.dreh===undefined?4:p.dreh,s,1-Math.exp(-dt*(gehen()?9:12)))}
 const bereitZuSchiessen=()=>Math.abs((p.dreh===undefined?4:p.dreh)-(p.soll===undefined?4:p.soll))<1.9;
 function muendung(){const w=winkel(p.dreh===undefined?4:p.dreh),c=Math.cos(w),s=Math.sin(w),q=ansicht?.27:.24,h=w<0?-w*.19:0;if(phase=='fenster')return[p.x*(ansicht?.34:1)+q*c+s*.95,F+1.41+h,-c*1.0+q*s];return[p.x+q*c+s*.95,p.y+1.41+h,p.z-c*1.0+q*s];if(phase=='fenster')return[p.x*(ansicht?.34:1)+(ansicht?.27:.24),F+1.41,-1.0];return ansicht?[p.x+.27,p.y+1.42,p.z-1.0]:[p.x+.24,p.y+1.40,p.z-1.0]}
 let KZ=null,KX=0,KT=0;
