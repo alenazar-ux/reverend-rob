@@ -50,6 +50,7 @@ h1,h2,.btn,.big{font-family:Staatliches,"Arial Narrow",sans-serif;font-weight:40
 #boss{position:absolute;left:25%;right:25%;top:44px;text-align:center;font-size:clamp(16px,4vh,24px)}#boss div{height:10px;background:#000a;border:2px solid var(--bone)}#boss i{display:block;height:100%;background:#7f9a2c;transform-origin:left}
 #msg{position:absolute;left:0;right:0;top:auto;bottom:3.4vh;margin:0 auto;width:fit-content;max-width:46vw;padding:.30em 1.4em .24em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:400 clamp(16px,5vh,28px)/1.05 Staatliches,sans-serif;letter-spacing:.05em;background:linear-gradient(90deg,#0000,#000b 16%,#000b 84%,#0000);opacity:0;pointer-events:none;z-index:3}
 body.film #msg{bottom:17vh}
+#qual{pointer-events:auto;position:absolute;z-index:4;right:calc(max(18px,env(safe-area-inset-right)) + 54px);top:clamp(64px,17vh,98px);border:1px solid #efe3cc88;background:#0009;color:var(--bone);font:500 clamp(14px,3.4vh,18px)/1 "Barlow Condensed",sans-serif;min-height:44px;padding:0 16px;cursor:pointer}#qual:focus-visible{outline:3px solid var(--bone);outline-offset:2px}
 #pause{pointer-events:auto;position:absolute;right:max(18px,env(safe-area-inset-right));top:clamp(64px,17vh,98px);width:44px;height:44px;border:0;background:#0007;padding:0}
 #pause::before{content:"";display:block;width:14px;height:16px;margin:auto;border:solid var(--bone);border-width:0 5px}
 </style>
@@ -60,6 +61,7 @@ body.film #msg{bottom:17vh}
   <div id="boss" class="hide">Der Brocken<div><i></i></div></div>
   <div id="msg"></div>
   <button id="pause" aria-label="Pause"></button>
+  <button id="qual" class="hide">Qualität: Auto</button>
 </div>
 
 <style>
